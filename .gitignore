@@ -3,3 +3,4 @@
 /bin
 /upload
 .venv
+/docs/mockup/*
