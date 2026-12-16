@@ -20,3 +20,4 @@ Nusagraf memetakan riset Indonesia menjadi knowledge graph, sehingga peneliti, k
 - [Tipografi](./typography.md): Plus Jakarta Sans dan JetBrains Mono, skala ukuran
 - [Clean architecture](./clean-architecture.md): lapisan, struktur folder feature-based per service
 - [Clean code](./clean-code.md): aturan penulisan kode Go, Python, TypeScript, dan Git
+- [Database](./database.md): skema Neo4j (knowledge graph) dan PostgreSQL (data aplikasi), query per fitur
