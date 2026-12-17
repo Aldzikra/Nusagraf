@@ -1,11 +1,12 @@
 services:
   db:
-    image: postgres:latest
+    image: postgres:18
     environment:
       POSTGRES_USER: user
-      POSTGRES_PASS: pass
-    ports: ["4000:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: nusagraf
+    ports: ["6000:5432"]
+    volumes: ["/var/lib/postgresql"]
 
 volumes:
   pgdata:

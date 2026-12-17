@@ -2,10 +2,10 @@
 
 Nusagraf memakai dua database dengan tugas berbeda:
 
-| Database | Menyimpan | Diakses oleh |
-|---|---|---|
-| **Neo4j** | Knowledge graph riset: paper, peneliti, kampus, provinsi, konsep, metode, jurnal, SDG, celah riset | `api` (baca), `ai-service` (tulis saat ingest, baca saat GraphRAG & gap) |
-| **PostgreSQL** | Data aplikasi: user, sesi, percakapan, item tersimpan, topik dipantau, job ingest | `api` (pgxpool) |
+| Database       | Menyimpan                                                                                          | Diakses oleh                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Neo4j**      | Knowledge graph riset: paper, peneliti, kampus, provinsi, konsep, metode, jurnal, SDG, celah riset | `api` (baca), `ai-service` (tulis saat ingest, baca saat GraphRAG & gap) |
+| **PostgreSQL** | Data aplikasi: user, sesi, percakapan, item tersimpan, topik dipantau, job ingest                  | `api` (pgxpool)                                                          |
 
 **Aturan utama:** data riset hanya ada di Neo4j. PostgreSQL menyimpan referensi ke node graf lewat ID teks (misalnya `paper_id = 'W2741809807'` dari OpenAlex), bukan salinan datanya.
 
@@ -17,18 +17,18 @@ Penamaan di kode dan database memakai bahasa Inggris (sesuai `clean-code.md`); i
 
 ### Node
 
-| Label | Properti utama | Keterangan |
-|---|---|---|
-| `Paper` | `id` (OpenAlex), `doi`, `title`, `abstract`, `year`, `language`, `citedByCount`, `embedding` (float[]), `source` | Publikasi |
-| `Author` | `id`, `name`, `orcid`, `hIndex`, `worksCount` | Peneliti |
-| `Institution` | `id`, `name`, `ror`, `type` (`university`, `government`, ...) | Kampus / lembaga |
-| `Province` | `code` (kode BPS, mis. `53`), `name`, `population`, `stuntingPrevalence`, ... | 38 provinsi |
-| `Regency` | `code` (kode BPS), `name`, `type` (`kabupaten`/`kota`) | Opsional, untuk lokasi studi lebih detail |
-| `Concept` | `id`, `name`, `nameEn`, `level` | Topik / konsep (dari OpenAlex + ekstraksi LLM) |
-| `Method` | `name`, `category` (`ml`, `statistik`, `kualitatif`, ...) | Metode penelitian |
-| `Journal` | `issn`, `name`, `sintaRank` (`S1`–`S6`), `publisher` | Jurnal |
-| `SDG` | `number` (1–17), `name` | Tujuan pembangunan berkelanjutan |
-| `Gap` | `id`, `score`, `explanation`, `paperCount`, `computedAt`, `status` | Hasil analisis celah riset |
+| Label         | Properti utama                                                                                                   | Keterangan                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `Paper`       | `id` (OpenAlex), `doi`, `title`, `abstract`, `year`, `language`, `citedByCount`, `embedding` (float[]), `source` | Publikasi                                      |
+| `Author`      | `id`, `name`, `orcid`, `hIndex`, `worksCount`                                                                    | Peneliti                                       |
+| `Institution` | `id`, `name`, `ror`, `type` (`university`, `government`, ...)                                                    | Kampus / lembaga                               |
+| `Province`    | `code` (kode BPS, mis. `53`), `name`, `population`, `stuntingPrevalence`, ...                                    | 38 provinsi                                    |
+| `Regency`     | `code` (kode BPS), `name`, `type` (`kabupaten`/`kota`)                                                           | Opsional, untuk lokasi studi lebih detail      |
+| `Concept`     | `id`, `name`, `nameEn`, `level`                                                                                  | Topik / konsep (dari OpenAlex + ekstraksi LLM) |
+| `Method`      | `name`, `category` (`ml`, `statistik`, `kualitatif`, ...)                                                        | Metode penelitian                              |
+| `Journal`     | `issn`, `name`, `sintaRank` (`S1`–`S6`), `publisher`                                                             | Jurnal                                         |
+| `SDG`         | `number` (1–17), `name`                                                                                          | Tujuan pembangunan berkelanjutan               |
+| `Gap`         | `id`, `score`, `explanation`, `paperCount`, `computedAt`, `status`                                               | Hasil analisis celah riset                     |
 
 ### Relasi
 
