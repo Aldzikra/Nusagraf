@@ -10,6 +10,7 @@ import (
 
 type Config struct {
 	DatabaseURL, Port, JwtSecret, CORSOrigin string
+	Neo4jURI, Neo4jUser, Neo4jPass           string
 }
 
 func Load() (*Config, error) {
@@ -23,6 +24,9 @@ func Load() (*Config, error) {
 		Port:        os.Getenv("PORT"),
 		JwtSecret:   os.Getenv("JWT_SECRET"),
 		CORSOrigin:  os.Getenv("CORS_ORIGIN"),
+		Neo4jURI:    os.Getenv("NEO4J_URI"),
+		Neo4jUser:   os.Getenv("NEO4J_USER"),
+		Neo4jPass:   os.Getenv("NEO4J_PASSWORD"),
 	}
 
 	if config.Port == "" {

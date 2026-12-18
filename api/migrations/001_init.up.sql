@@ -1,4 +1,4 @@
-CREATE EXTENSION IF NOT EXISTS nusagraf;
+CREATE EXTENSION IF NOT EXISTS citext;
 
 CREATE TYPE user_role AS ENUM ('student', 'lecturer', 'researcher', 'government', 'industry', 'other');
 CREATE TYPE message_role AS ENUM ('user', 'assistant');

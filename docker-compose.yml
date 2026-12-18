@@ -1,11 +1,26 @@
 services:
   db:
-    image: postgres:latest
+    image: postgres:18
     environment:
       POSTGRES_USER: user
-      POSTGRES_PASS: pass
-    ports: ["4000:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: nusagraf
+    ports: ["6000:5432"]
+    volumes: ["pgdata:/var/lib/postgresql"]
+
+  neo4j:
+    image: neo4j:5.26
+    container_name: neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/password123
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
 
 volumes:
   pgdata:
+  neo4j_data:
+  neo4j_logs:
