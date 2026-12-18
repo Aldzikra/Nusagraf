@@ -9,6 +9,7 @@ import (
 	"github.com/aldzikra/nusagraf/internal/server"
 	"github.com/aldzikra/nusagraf/pkg/config"
 	"github.com/aldzikra/nusagraf/pkg/database"
+	"github.com/aldzikra/nusagraf/pkg/middleware"
 	"github.com/gin-gonic/gin"
 )
 
@@ -32,8 +33,8 @@ func main() {
 	}
 	defer driver.Close(ctx)
 
-	rt := gin.Default() 
-	
+	rt := gin.Default()
+	rt.Use(middleware.CORSMiddleware(cfg.CORSOrigin))
 
 	api := rt.Group("/api")
 	api.GET("/health", func(ctx *gin.Context) {
@@ -46,7 +47,7 @@ func main() {
 
 	searchRepo := search.NewNeo4jRepository(driver)
 	searchUC := search.NewUsecase(searchRepo)
-	
+
 	server.RegisterRoutes(rt, search.NewHandler(searchUC))
 
 	log.Println("Nusagraf API is ready")
