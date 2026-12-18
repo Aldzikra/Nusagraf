@@ -25,7 +25,7 @@ func (h *Handler) FindByID(c *gin.Context) {
 	res, err := h.uc.FindByID(c.Request.Context(), id)
 	if err != nil {
 		if errors.Is(err, ErrNotFound) {
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 			return
 		}
 
