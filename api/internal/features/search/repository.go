@@ -47,7 +47,7 @@ func (r *Neo4jRepository) FindPapersByQuery(ctx context.Context, query string, l
 			Year:         int(row["year"].(int64)),
 			Abstract:     row["abstract"].(string),
 			DOI:          row["doi"].(string),
-			CitedByCount: row["citedByCount"].(int),
+			CitedByCount: int(row["citedByCount"].(int64)),
 			Language:     row["language"].(string),
 		}
 
