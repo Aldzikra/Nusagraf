@@ -7,7 +7,9 @@ import (
 
 	"github.com/aldzikra/nusagraf/internal/features/paper"
 	"github.com/aldzikra/nusagraf/internal/features/search"
+	"github.com/aldzikra/nusagraf/internal/features/tanya"
 	"github.com/aldzikra/nusagraf/internal/server"
+	"github.com/aldzikra/nusagraf/pkg/ai-client/openai"
 	"github.com/aldzikra/nusagraf/pkg/config"
 	"github.com/aldzikra/nusagraf/pkg/database"
 	"github.com/aldzikra/nusagraf/pkg/middleware"
@@ -58,6 +60,18 @@ func main() {
 	paperHandle := paper.NewHandler(*paperUC)
 
 	api.GET("/papers/:id", paperHandle.FindByID)
+
+	// -- Tanya Routes -- //
+	tanyaRepo := tanya.NewNeo4jRepository(driver)
+	tanyaLLM := openai.NewOpenAICompatClient(
+		cfg.LLM_BASE_URL,
+		cfg.LLM_API_KEY,
+		cfg.LLM_MODEL,
+	)
+	tanyaUC := tanya.NewUsecase(tanyaRepo, tanyaLLM)
+	tanyaHandler := tanya.NewHandler(tanyaUC)
+
+	api.POST("/tanya", tanyaHandler.Ask)
 
 	log.Println("Nusagraf API is ready")
 	if err := rt.Run(":" + cfg.Port); err != nil {

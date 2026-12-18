@@ -11,6 +11,7 @@ import (
 type Config struct {
 	DatabaseURL, Port, JwtSecret, CORSOrigin string
 	Neo4jURI, Neo4jUser, Neo4jPass           string
+	LLM_BASE_URL, LLM_API_KEY, LLM_MODEL     string
 }
 
 func Load() (*Config, error) {
@@ -20,13 +21,16 @@ func Load() (*Config, error) {
 	}
 
 	var config *Config = &Config{
-		DatabaseURL: os.Getenv("DATABASE_URL"),
-		Port:        os.Getenv("PORT"),
-		JwtSecret:   os.Getenv("JWT_SECRET"),
-		CORSOrigin:  os.Getenv("CORS_ORIGIN"),
-		Neo4jURI:    os.Getenv("NEO4J_URI"),
-		Neo4jUser:   os.Getenv("NEO4J_USER"),
-		Neo4jPass:   os.Getenv("NEO4J_PASSWORD"),
+		DatabaseURL:  os.Getenv("DATABASE_URL"),
+		Port:         os.Getenv("PORT"),
+		JwtSecret:    os.Getenv("JWT_SECRET"),
+		CORSOrigin:   os.Getenv("CORS_ORIGIN"),
+		Neo4jURI:     os.Getenv("NEO4J_URI"),
+		Neo4jUser:    os.Getenv("NEO4J_USER"),
+		Neo4jPass:    os.Getenv("NEO4J_PASSWORD"),
+		LLM_BASE_URL: os.Getenv("LLM_BASE_URL"),
+		LLM_API_KEY:  os.Getenv("LLM_API_KEY"),
+		LLM_MODEL:    os.Getenv("LLM_MODEL"),
 	}
 
 	if config.Port == "" {
