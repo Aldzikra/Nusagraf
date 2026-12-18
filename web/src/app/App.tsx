@@ -6,13 +6,40 @@ type Paper = {
   year: number;
   abstract: string;
   doi: string;
-  citedByCount: number;
+  cited_by_count: number;
   language: string;
 };
 
 export const App = () => {
   const [query, setQuery] = useState("");
   const [papers, setPapers] = useState<Paper[]>([]);
+
+  const [selectedPaper, setSelectedPaper] = useState<Paper | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
+
+  const handleSelectPaper = async (id: string) => {
+    setDetailLoading(true);
+    setDetailError("");
+    try {
+      const res = await fetch(
+        `http://localhost:8000/api/papers/${encodeURIComponent(id)}`,
+      );
+      if (!res.ok) {
+        throw new Error(
+          res.status === 404 ? "Paper tidak ditemukan" : "Gagal Memuat Data",
+        );
+      }
+
+      const json = await res.json();
+      setSelectedPaper(json.data);
+    } catch (err) {
+      setDetailError(err instanceof Error ? err.message : "Terjadi Kesalahan");
+      setSelectedPaper(null);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
 
   const handleSearch = async () => {
     const res = await fetch(
@@ -34,10 +61,24 @@ export const App = () => {
       <ul>
         {papers.map((p) => (
           <li key={p.id}>
-            {p.title} ({p.year})
+            <button type="button" onClick={() => handleSelectPaper(p.id)}>
+              {p.title} {p.year}
+            </button>
           </li>
         ))}
       </ul>
+      {detailError && <p>{detailError}</p>}
+      {selectedPaper && !detailLoading && (
+        <section>
+          <h2>{selectedPaper.title}</h2>
+          <p>
+            Tahun: {selectedPaper.year} Sitasi: {selectedPaper.cited_by_count}{" "}
+            Bahasa: {selectedPaper.language || "-"}
+          </p>
+          <p>DOI: {selectedPaper.doi || "-"}</p>
+          <p>{selectedPaper.abstract || "Abstrak tidak tersedia"}</p>
+        </section>
+      )}
     </div>
   );
 };
