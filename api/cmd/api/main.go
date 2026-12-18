@@ -1,15 +1,20 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 
+	"github.com/aldzikra/nusagraf/internal/features/search"
+	"github.com/aldzikra/nusagraf/internal/server"
 	"github.com/aldzikra/nusagraf/pkg/config"
 	"github.com/aldzikra/nusagraf/pkg/database"
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
+	var ctx context.Context = context.Background()
+
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatalf("failed to load configurations: %v", err)
@@ -21,7 +26,14 @@ func main() {
 	}
 	defer pool.Close()
 
-	rt := gin.Default()
+	driver, err := database.ConnectGraph(cfg.Neo4jURI, cfg.Neo4jUser, cfg.Neo4jPass)
+	if err != nil {
+		log.Fatalf("failed to connect to neo4j: %v", err)
+	}
+	defer driver.Close(ctx)
+
+	rt := gin.Default() 
+	
 
 	api := rt.Group("/api")
 	api.GET("/health", func(ctx *gin.Context) {
@@ -32,9 +44,13 @@ func main() {
 		ctx.JSON(http.StatusOK, gin.H{"message": "ok"})
 	})
 
+	searchRepo := search.NewNeo4jRepository(driver)
+	searchUC := search.NewUsecase(searchRepo)
+	
+	server.RegisterRoutes(rt, search.NewHandler(searchUC))
+
+	log.Println("Nusagraf API is ready")
 	if err := rt.Run(":" + cfg.Port); err != nil {
 		log.Fatalf("failed to start server: %v", err)
 	}
-
-	log.Println("Nusagraf API is ready")
 }
