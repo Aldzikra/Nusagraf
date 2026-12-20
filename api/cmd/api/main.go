@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/aldzikra/nusagraf/internal/features/paper"
+	"github.com/aldzikra/nusagraf/internal/features/peta"
 	"github.com/aldzikra/nusagraf/internal/features/search"
 	"github.com/aldzikra/nusagraf/internal/features/tanya"
 	"github.com/aldzikra/nusagraf/internal/server"
@@ -48,20 +49,15 @@ func main() {
 		ctx.JSON(http.StatusOK, gin.H{"message": "ok"})
 	})
 
-	// -- Search Routes -- //
+	// -- Search Wiring -- //
 	searchRepo := search.NewNeo4jRepository(driver)
 	searchUC := search.NewUsecase(searchRepo)
 
-	server.RegisterRoutes(rt, search.NewHandler(searchUC))
-
-	// -- Paper Routes -- //
+	// -- Paper Wiring -- //
 	paperRepo := paper.NewNeo4jRepository(driver)
 	paperUC := paper.NewUsecase(paperRepo)
-	paperHandle := paper.NewHandler(*paperUC)
 
-	api.GET("/papers/:id", paperHandle.FindByID)
-
-	// -- Tanya Routes -- //
+	// -- Tanya Wiring -- //
 	tanyaRepo := tanya.NewNeo4jRepository(driver)
 	tanyaLLM := openai.NewOpenAICompatClient(
 		cfg.LLM_BASE_URL,
@@ -69,9 +65,17 @@ func main() {
 		cfg.LLM_MODEL,
 	)
 	tanyaUC := tanya.NewUsecase(tanyaRepo, tanyaLLM)
-	tanyaHandler := tanya.NewHandler(tanyaUC)
 
-	api.POST("/tanya", tanyaHandler.Ask)
+	// -- Peta Wiring -- //
+	petaRepo := peta.NewNeo4jRepository(driver)
+	petaUC := peta.NewUseCase(petaRepo)
+
+	server.RegisterRoutes(api, &server.RoutesHandler{
+		Search: search.NewHandler(searchUC),
+		Paper:  paper.NewHandler(*paperUC),
+		Tanya:  tanya.NewHandler(tanyaUC),
+		Peta:   peta.NewHandler(*petaUC),
+	})
 
 	log.Println("Nusagraf API is ready")
 	if err := rt.Run(":" + cfg.Port); err != nil {
