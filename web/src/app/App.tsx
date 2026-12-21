@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PetaGraph from "../features/peta/PetaGraph";
 
 type Paper = {
   id: string;
@@ -79,6 +80,8 @@ export const App = () => {
           <p>{selectedPaper.abstract || "Abstrak tidak tersedia"}</p>
         </section>
       )}
+
+      <PetaGraph />
     </div>
   );
 };
