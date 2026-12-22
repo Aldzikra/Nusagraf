@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PetaGraph from "../features/peta/PetaGraph";
+import Celah from "../features/celah/Celah";
 
 type Paper = {
   id: string;
@@ -82,6 +83,8 @@ export const App = () => {
       )}
 
       <PetaGraph />
+
+      <Celah />
     </div>
   );
 };
