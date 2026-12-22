@@ -7,6 +7,7 @@ type ChatMsg struct {
 
 type ChatReq struct {
 	Model    string    `json:"model"`
+	Stream   bool      `json:"stream"`
 	Messages []ChatMsg `json:"messages"`
 }
 

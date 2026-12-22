@@ -22,13 +22,14 @@ func NewOpenAICompatClient(baseURL, apiKey, Model string) *OpenAICompatClient {
 		baseURL: strings.TrimRight(baseURL, "/"),
 		apiKey:  apiKey,
 		Model:   Model,
-		Client:  &http.Client{Timeout: 60 * time.Second},
+		Client:  &http.Client{Timeout: 10 * time.Second},
 	}
 }
 
 func (c *OpenAICompatClient) Ask(ctx context.Context, systemPrompt, userPrompt string) (string, error) {
 	body := ChatReq{
-		Model: c.Model,
+		Model:  c.Model,
+		Stream: false,
 		Messages: []ChatMsg{
 			{Role: "system", Content: systemPrompt},
 			{Role: "user", Content: userPrompt},
@@ -42,7 +43,7 @@ func (c *OpenAICompatClient) Ask(ctx context.Context, systemPrompt, userPrompt s
 
 	var res ChatRes
 	if err := aiclient.PostJSON(ctx, c.Client, c.baseURL+"/chat/completions", headers, body, &res); err != nil {
-		return "", nil
+		return "", fmt.Errorf("post chat completions: %w", err)
 	}
 
 	if res.Error != nil {
