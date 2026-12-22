@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/aldzikra/nusagraf/internal/features/celah"
 	"github.com/aldzikra/nusagraf/internal/features/paper"
 	"github.com/aldzikra/nusagraf/internal/features/peta"
 	"github.com/aldzikra/nusagraf/internal/features/search"
@@ -70,11 +71,16 @@ func main() {
 	petaRepo := peta.NewNeo4jRepository(driver)
 	petaUC := peta.NewUseCase(petaRepo)
 
+	// -- Celah Wiring -- //
+	celahRepo := celah.NewNeo4jRepository(driver)
+	celahUC := celah.NewUsecase(celahRepo, tanyaLLM)
+
 	server.RegisterRoutes(api, &server.RoutesHandler{
 		Search: search.NewHandler(searchUC),
 		Paper:  paper.NewHandler(*paperUC),
 		Tanya:  tanya.NewHandler(tanyaUC),
 		Peta:   peta.NewHandler(*petaUC),
+		Celah:  celah.NewHandler(celahUC),
 	})
 
 	log.Println("Nusagraf API is ready")
