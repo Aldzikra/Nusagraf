@@ -19,7 +19,8 @@ func (r *Neo4jRepository) FindPaperByTopic(ctx context.Context, topic string) ([
 	const q = `
 		MATCH (p:Paper)
 		OPTIONAL MATCH (p)-[:DISCUSSES]->(t:Topic)
-		WHERE toLower(p.title) CONTAINS toLower($topic)
+		WITH p, t
+		WHERE toLower(coalesce(p.title, "")) CONTAINS toLower($topic)
 			OR toLower(coalesce(t.name, "")) CONTAINS toLower($topic)
 		RETURN DISTINCT p.id AS id, p.title AS title, p.year AS year, p.abstract AS abstract, p.doi AS doi, p.language AS language
 	`
