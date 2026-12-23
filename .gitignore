@@ -4,3 +4,7 @@
 /upload
 .venv
 /docs/mockup/*
+
+# .gitignore
+__pycache__/
+*.pyc
