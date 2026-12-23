@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     env: str = "development"
 
     # Neo4j
-    neo4j_uri: str = "bolt://localhost:7678"
+    neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"
     neo4j_password: str = "password123"
     neo4j_database: str = "neo4j"
