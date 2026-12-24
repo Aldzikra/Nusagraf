@@ -1,0 +1,56 @@
+import httpx
+from typing import Any
+from ai_service.features.ingest.domain import Paper, Author
+
+class OpenAlexSource:
+    def __init__(self, api_key: str, base_url: str = "https://api.openalex.org", timeout: float = 30.0) -> None:
+        self._api_key = api_key
+        self._base_url = base_url 
+        self._timeout = timeout 
+
+    def find_paper(self, query: str, limit: int) -> list[Paper]:
+        params = {
+            "search.title_abstract_keywords": query,
+            "filter": "institutions.country_code:id",
+            "per_page": min(limit, 100),
+            "api_key": self._api_key
+        }
+
+        with httpx.Client(timeout=self._timeout) as client:
+            res = client.get(f"{self._base_url}/works", params=params)
+            res.raise_for_status()
+
+        works = res.json()["results"]
+        return [_to_paper(work) for work in works]
+
+def _short_id(url: str) -> str:
+    return url.split("/")[-1]
+
+def _rebuild_abstract(index: dict[str, list[int]] | None) -> str | None:
+    if not index:
+        return None
+    
+    pairs = []
+    for word, positions in index.items():
+        for position in positions:
+            pairs.append((position, word))
+
+    pairs.sort()
+
+    return " ".join(word for _, word in pairs)
+
+def _to_paper(work: dict[str, Any]) -> Paper:
+    return Paper(
+        id= _short_id(work["id"]),
+        title= work["title"],
+        year= work.get("publication_year"),
+        abstract= _rebuild_abstract(work.get("abstract_inverted_index")),
+        doi= work.get("doi"),
+        cited_by_count= work["cited_by_count"],
+        language= work.get("language"),
+        authors=tuple(
+            Author(id=_short_id(item["author"]["id"]), name=item["author"]["display_name"])
+            for item in work["authorships"]
+            if item["author"]["id"]
+        )
+    )

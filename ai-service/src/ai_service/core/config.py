@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 60.0
 
     # Openalex
-    openalex_mailto: str = ""
+    openalex_api_key: str = ""
 
 @lru_cache
 def get_settings() -> Settings:
