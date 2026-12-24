@@ -1,6 +1,9 @@
-import httpx
 from typing import Any
-from ai_service.features.ingest.domain import Paper, Author
+
+import httpx
+
+from ai_service.features.ingest.domain import Author, Paper
+
 
 class OpenAlexSource:
     def __init__(self, api_key: str, base_url: str = "https://api.openalex.org", timeout: float = 30.0) -> None:

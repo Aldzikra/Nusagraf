@@ -1,8 +1,10 @@
-from ai_service.shared.llm.openai_client import OpenAICompatClient
-from ai_service.shared.llm.ports import LLMClient
+from functools import lru_cache
+
 from ai_service.core.config import get_settings
 from ai_service.shared.graph.neo4j_client import Neo4jClient
-from functools import lru_cache
+from ai_service.shared.llm.openai_client import OpenAICompatClient
+from ai_service.shared.llm.ports import LLMClient
+
 
 @lru_cache
 def get_neo4j_client() -> Neo4jClient:
