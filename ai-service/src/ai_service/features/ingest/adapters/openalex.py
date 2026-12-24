@@ -16,12 +16,21 @@ class OpenAlexSource:
             "api_key": self._api_key
         }
 
-        with httpx.Client(timeout=self._timeout) as client:
-            res = client.get(f"{self._base_url}/works", params=params)
-            res.raise_for_status()
+        papers = []
+        page = 1
 
-        works = res.json()["results"]
-        return [_to_paper(work) for work in works]
+        with httpx.Client(timeout=self._timeout) as client:
+            while len(papers) < limit:
+                res = client.get(f"{self._base_url}/works", params={**params, "page":page})
+                res.raise_for_status()
+
+                works = res.json()["results"]
+                if not works:
+                    break
+                papers.extend([_to_paper(work) for work in works])
+                page += 1
+        
+        return papers[:limit]
 
 def _short_id(url: str) -> str:
     return url.split("/")[-1]

@@ -24,7 +24,7 @@ Penamaan di kode dan database memakai bahasa Inggris (sesuai `clean-code.md`); i
 | `Institution` | `id`, `name`, `ror`, `type` (`university`, `government`, ...)                                                    | Kampus / lembaga                               |
 | `Province`    | `code` (kode BPS, mis. `53`), `name`, `population`, `stuntingPrevalence`, ...                                    | 38 provinsi                                    |
 | `Regency`     | `code` (kode BPS), `name`, `type` (`kabupaten`/`kota`)                                                           | Opsional, untuk lokasi studi lebih detail      |
-| `Concept`     | `id`, `name`, `nameEn`, `level`                                                                                  | Topik / konsep (dari OpenAlex + ekstraksi LLM) |
+| `Topic`     | `id`, `name`, `nameEn`, `level`                                                                                  | Topik / konsep (dari OpenAlex + ekstraksi LLM) |
 | `Method`      | `name`, `category` (`ml`, `statistik`, `kualitatif`, ...)                                                        | Metode penelitian                              |
 | `Journal`     | `issn`, `name`, `sintaRank` (`S1`–`S6`), `publisher`                                                             | Jurnal                                         |
 | `SDG`         | `number` (1–17), `name`                                                                                          | Tujuan pembangunan berkelanjutan               |
@@ -38,15 +38,15 @@ Penamaan di kode dan database memakai bahasa Inggris (sesuai `clean-code.md`); i
 (:Institution)-[:LOCATED_IN]->(:Province)
 (:Regency)-[:PART_OF]->(:Province)
 (:Paper)-[:CITES]->(:Paper)
-(:Paper)-[:ABOUT {score}]->(:Concept)
-(:Concept)-[:SUBTOPIC_OF]->(:Concept)
+(:Paper)-[:DISCUSSES {score}]->(:Topic)
+(:Topic)-[:SUBTOPIC_OF]->(:Topic)
 (:Paper)-[:USES]->(:Method)
 (:Paper)-[:STUDIES_LOCATION {confidence}]->(:Province|:Regency)
 (:Paper)-[:PUBLISHED_IN]->(:Journal)
 (:Paper)-[:RELATES_TO]->(:SDG)
 (:Author)-[:CO_AUTHORED {weight}]->(:Author)          // turunan, dihitung ulang berkala
 (:Province)-[:NEIGHBOR_OF]->(:Province)               // untuk graf peta
-(:Gap)-[:INVOLVES]->(:Concept|:Method|:Province)
+(:Gap)-[:INVOLVES]->(:Topic|:Method|:Province)
 ```
 
 Properti `confidence` dan `score` dipakai karena hasil ekstraksi LLM tidak selalu pasti; query bisa menyaring `WHERE r.confidence >= 0.7`.
@@ -59,7 +59,7 @@ CREATE CONSTRAINT author_id IF NOT EXISTS FOR (n:Author) REQUIRE n.id IS UNIQUE;
 CREATE CONSTRAINT institution_id IF NOT EXISTS FOR (n:Institution) REQUIRE n.id IS UNIQUE;
 CREATE CONSTRAINT province_code IF NOT EXISTS FOR (n:Province) REQUIRE n.code IS UNIQUE;
 CREATE CONSTRAINT regency_code IF NOT EXISTS FOR (n:Regency) REQUIRE n.code IS UNIQUE;
-CREATE CONSTRAINT concept_id IF NOT EXISTS FOR (n:Concept) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT topic_id IF NOT EXISTS FOR (n:Topic) REQUIRE n.id IS UNIQUE;
 CREATE CONSTRAINT method_name IF NOT EXISTS FOR (n:Method) REQUIRE n.name IS UNIQUE;
 CREATE CONSTRAINT journal_issn IF NOT EXISTS FOR (n:Journal) REQUIRE n.issn IS UNIQUE;
 CREATE CONSTRAINT sdg_number IF NOT EXISTS FOR (n:SDG) REQUIRE n.number IS UNIQUE;
@@ -67,13 +67,13 @@ CREATE CONSTRAINT gap_id IF NOT EXISTS FOR (n:Gap) REQUIRE n.id IS UNIQUE;
 
 CREATE INDEX paper_year IF NOT EXISTS FOR (n:Paper) ON (n.year);
 CREATE INDEX author_name IF NOT EXISTS FOR (n:Author) ON (n.name);
-CREATE INDEX concept_name IF NOT EXISTS FOR (n:Concept) ON (n.name);
+CREATE INDEX topic_name IF NOT EXISTS FOR (n:Topic) ON (n.name);
 
 CREATE FULLTEXT INDEX paper_text IF NOT EXISTS
 FOR (n:Paper) ON EACH [n.title, n.abstract];
 
 CREATE FULLTEXT INDEX entity_name IF NOT EXISTS
-FOR (n:Concept|Method|Author|Institution) ON EACH [n.name];
+FOR (n:Topic|Method|Author|Institution) ON EACH [n.name];
 
 // Dimensi mengikuti model embedding yang dipakai (contoh: 768)
 CREATE VECTOR INDEX paper_embedding IF NOT EXISTS
@@ -88,7 +88,7 @@ OPTIONS { indexConfig: { `vector.dimensions`: 768, `vector.similarity_function`:
 ```cypher
 CALL db.index.fulltext.queryNodes('paper_text', $q) YIELD node AS p, score
 WITH p ORDER BY score DESC LIMIT 40
-OPTIONAL MATCH (p)-[r:ABOUT|USES|STUDIES_LOCATION]->(x)
+OPTIONAL MATCH (p)-[r:DISCUSSES|USES|STUDIES_LOCATION]->(x)
 OPTIONAL MATCH (a:Author)-[:AUTHORED]->(p)
 RETURN p, collect(DISTINCT x) AS related, collect(DISTINCT a)[..5] AS authors;
 ```
@@ -97,7 +97,7 @@ RETURN p, collect(DISTINCT x) AS related, collect(DISTINCT a)[..5] AS authors;
 
 ```cypher
 MATCH (pv:Province)
-OPTIONAL MATCH (pv)<-[l:STUDIES_LOCATION]-(p:Paper)-[:ABOUT]->(:Concept {id: $conceptId})
+OPTIONAL MATCH (pv)<-[l:STUDIES_LOCATION]-(p:Paper)-[:DISCUSSES]->(:Topic {id: $topicId})
 WHERE l.confidence >= 0.7 AND p.year >= $fromYear
 RETURN pv.code, pv.name, count(p) AS paperCount
 ORDER BY paperCount;
@@ -106,9 +106,9 @@ ORDER BY paperCount;
 **Celah: metode populer yang belum dipakai untuk sebuah konsep**
 
 ```cypher
-MATCH (c:Concept {id: $conceptId}), (m:Method)
+MATCH (c:Topic {id: $topicId}), (m:Method)
 WHERE COUNT { (m)<-[:USES]-(:Paper) } >= 20
-  AND NOT EXISTS { (c)<-[:ABOUT]-(:Paper)-[:USES]->(m) }
+  AND NOT EXISTS { (c)<-[:DISCUSSES]-(:Paper)-[:USES]->(m) }
 RETURN m.name AS method, COUNT { (m)<-[:USES]-(:Paper) } AS usedElsewhere
 ORDER BY usedElsewhere DESC LIMIT 10;
 ```
@@ -116,8 +116,8 @@ ORDER BY usedElsewhere DESC LIMIT 10;
 **Celah: kombinasi konsep × provinsi yang minim riset**
 
 ```cypher
-MATCH (c:Concept {id: $conceptId}), (pv:Province)
-OPTIONAL MATCH (pv)<-[:STUDIES_LOCATION]-(p:Paper)-[:ABOUT]->(c)
+MATCH (c:Topic {id: $topicId}), (pv:Province)
+OPTIONAL MATCH (pv)<-[:STUDIES_LOCATION]-(p:Paper)-[:DISCUSSES]->(c)
 WITH pv, count(p) AS n
 WHERE n <= $maxPapers
 RETURN pv.name, n, pv.stuntingPrevalence AS need
@@ -128,11 +128,11 @@ ORDER BY need DESC;
 
 ```cypher
 CALL db.index.vector.queryNodes('paper_embedding', 8, $embedding) YIELD node AS p, score
-OPTIONAL MATCH (p)-[:ABOUT]->(c:Concept)
+OPTIONAL MATCH (p)-[:DISCUSSES]->(c:Topic)
 OPTIONAL MATCH (p)-[:USES]->(m:Method)
 OPTIONAL MATCH (p)-[:STUDIES_LOCATION]->(pv:Province)
 RETURN p.id, p.title, p.abstract, p.year, score,
-       collect(DISTINCT c.name) AS concepts, collect(DISTINCT m.name) AS methods,
+       collect(DISTINCT c.name) AS topics, collect(DISTINCT m.name) AS methods,
        collect(DISTINCT pv.name) AS provinces;
 ```
 
@@ -205,7 +205,7 @@ CREATE TABLE user_profiles (
 
 CREATE TABLE user_interests (
     user_id    uuid REFERENCES users(id) ON DELETE CASCADE,
-    concept_id text NOT NULL,                   -- id node Concept
+    concept_id text NOT NULL,                   -- id node Topic
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, concept_id)
 );
@@ -304,7 +304,7 @@ CREATE INDEX ingest_jobs_status_idx ON ingest_jobs (status, created_at);
 ## 3. Alur data antar-database
 
 ```
-OpenAlex ──(ai-service/ingest)──► Neo4j: MERGE Paper, Author, Institution, Concept
+OpenAlex ──(ai-service/ingest)──► Neo4j: MERGE Paper, Author, Institution, Topic
                                    │
                 ai-service/extract ┘► tambah Method, STUDIES_LOCATION, RELATES_TO (LLM)
                                    │
