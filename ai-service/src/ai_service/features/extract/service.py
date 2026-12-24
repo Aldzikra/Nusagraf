@@ -1,8 +1,13 @@
-from ai_service.shared.llm.ports import LLMClient
-from ai_service.features.extract.domain import PaperTopics
-from ai_service.features.extract.prompt import parse_topics, build_paper_prompt, SYSTEM_PROMPT
-from ai_service.features.extract.ports import PaperReader, TopicWriter
 import logging
+
+from ai_service.features.extract.domain import PaperTopics
+from ai_service.features.extract.ports import PaperReader, TopicWriter
+from ai_service.features.extract.prompt import (
+    SYSTEM_PROMPT,
+    build_paper_prompt,
+    parse_topics,
+)
+from ai_service.shared.llm.ports import LLMClient
 
 logger = logging.getLogger(__name__)
 

@@ -1,4 +1,6 @@
-from ai_service.features.ingest.ports import PaperSource, GraphWriter
+from ai_service.features.ingest.ports import GraphWriter, PaperSource
+
+
 class EmptyQueryError(Exception): ...
 
 class IngestService:

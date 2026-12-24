@@ -1,5 +1,7 @@
 from typing import Any
+
 from neo4j import Driver, GraphDatabase
+
 
 class Neo4jClient:
     def __init__(self, neo4j_uri: str, neo4j_user: str, neo4j_password: str, neo4j_db: str = "neo4j") -> None:

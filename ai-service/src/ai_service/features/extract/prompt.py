@@ -1,5 +1,7 @@
 import json
+
 from ai_service.features.extract.domain import PaperText
+
 SYSTEM_PROMPT = """Kamu mengekstrak topik dari paper ilmiah.
 
 Aturan:

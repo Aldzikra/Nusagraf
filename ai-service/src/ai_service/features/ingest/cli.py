@@ -1,9 +1,11 @@
-from ai_service.features.ingest.service import IngestService
-from ai_service.features.ingest.adapters.neo4j_writer import Neo4jGraphWriter
-from ai_service.core.config import get_settings
-from ai_service.features.ingest.adapters.openalex import OpenAlexSource
-from ai_service.core.dependencies import get_neo4j_client
 import argparse
+
+from ai_service.core.config import get_settings
+from ai_service.core.dependencies import get_neo4j_client
+from ai_service.features.ingest.adapters.neo4j_writer import Neo4jGraphWriter
+from ai_service.features.ingest.adapters.openalex import OpenAlexSource
+from ai_service.features.ingest.service import IngestService
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ambil paper dari OpenAlex ke Neo4j")

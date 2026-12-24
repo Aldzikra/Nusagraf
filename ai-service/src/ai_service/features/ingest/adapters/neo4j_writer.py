@@ -1,6 +1,7 @@
-from ai_service.shared.graph.neo4j_client import Neo4jClient
 from typing import Any
+
 from ai_service.features.ingest.domain import Paper
+from ai_service.shared.graph.neo4j_client import Neo4jClient
 
 SAVE_PAPERS = """
 UNWIND $rows AS row
