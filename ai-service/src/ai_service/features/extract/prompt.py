@@ -13,12 +13,14 @@ Aturan:
 - Pakai istilah yang paling lazim, supaya paper dengan bahasan sama mendapat topik yang sama. Contoh: "sanitasi" untuk air bersih, jamban, dan kebersihan lingkungan.
 - Hindari kata yang terlalu luas jika berdiri sendiri, seperti "anak", "pencegahan", atau "faktor risiko".
 - Hanya pakai informasi dari judul dan abstrak.
+- Kalau ada nama yang cocok di "Topik yang sudah ada", pakai nama itu persis. Buat nama baru hanya kalau tidak ada yang cocok.
 
 Jawab hanya dengan JSON, tanpa penjelasan:
 {"topics": ["topik satu", "topik dua"]}"""
 
-def build_paper_prompt(paper: PaperText) -> str:
-    return f"title: {paper.title}\n\nabstract: {paper.abstract}"
+def build_paper_prompt(paper: PaperText, known_topic: list) -> str:
+    known = ", ".join(known_topic)
+    return f"Topik yang sudah ada {known}\n\ntitle: {paper.title}\n\nabstract: {paper.abstract}"
 
 def parse_topics(text: str) -> tuple[str, ...]:
     raw = text[text.find("{"): text.rfind("}") + 1]

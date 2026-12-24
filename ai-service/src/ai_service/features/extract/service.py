@@ -22,8 +22,9 @@ class ExtractService:
         done = 0
 
         for paper in papers:
+            known_topics = self._reader.find_topic_names(100)
             try:
-                answer = self._llm.complete(build_paper_prompt(paper=paper), SYSTEM_PROMPT)
+                answer = self._llm.complete(build_paper_prompt(paper, known_topics), SYSTEM_PROMPT)
                 topics = parse_topics(answer)
             except Exception:
                 logger.exception("failed to extract paper topics: %s", paper.id)

@@ -7,6 +7,9 @@ class FakeReader:
 
     def find_unprocessed(self, limit: int) -> list[PaperText]:
         return self._papers
+
+    def find_topic_names(self, limit: int) -> list[str]:
+        return ["stunting"]
     
 
 class FakeLLM:

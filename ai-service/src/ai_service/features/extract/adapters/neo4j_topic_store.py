@@ -35,6 +35,6 @@ class Neo4jTopicStore:
     def save_topics(self, result: PaperTopics) -> None:
         self._client.query(SAVE_TOPICS, {"paperId": result.paper_id, "topics": result.topics})
     
-        def find_topic_names(self, limit: int) -> list[str]:
-            rows = self._client.query(FIND_TOPIC_NAMES, {"limit": limit})
-            return [row["name"] for row in rows]
+    def find_topic_names(self, limit: int) -> list[str]:
+        rows = self._client.query(FIND_TOPIC_NAMES, {"limit": limit})
+        return [row["name"] for row in rows]
