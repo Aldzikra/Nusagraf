@@ -17,6 +17,13 @@ MERGE (t:Topic {name: name})
 MERGE (p)-[:DISCUSSES]->(t)
 """
 
+FIND_TOPIC_NAMES = """
+MATCH (t:Topic)<-[:DISCUSSES]-(p:Paper)
+RETURN t.name AS name, count(p) AS total
+ORDER BY total DESC
+LIMIT $limit
+"""
+
 class Neo4jTopicStore:
     def __init__(self, client: Neo4jClient) -> None:
         self._client = client
@@ -27,3 +34,7 @@ class Neo4jTopicStore:
 
     def save_topics(self, result: PaperTopics) -> None:
         self._client.query(SAVE_TOPICS, {"paperId": result.paper_id, "topics": result.topics})
+    
+        def find_topic_names(self, limit: int) -> list[str]:
+            rows = self._client.query(FIND_TOPIC_NAMES, {"limit": limit})
+            return [row["name"] for row in rows]
