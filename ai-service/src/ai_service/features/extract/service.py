@@ -1,0 +1,30 @@
+from ai_service.shared.llm.ports import LLMClient
+from ai_service.features.extract.domain import PaperTopics
+from ai_service.features.extract.prompt import parse_topics, build_paper_prompt, SYSTEM_PROMPT
+from ai_service.features.extract.ports import PaperReader, TopicWriter
+import logging
+
+logger = logging.getLogger(__name__)
+
+class ExtractService:
+    def __init__(self, reader: PaperReader, llm: LLMClient, writer: TopicWriter) -> None:
+        self._reader = reader
+        self._llm = llm
+        self._writer = writer
+
+    def run(self, limit: int) -> int:
+        papers = self._reader.find_unprocessed(limit)
+        done = 0
+
+        for paper in papers:
+            try:
+                answer = self._llm.complete(build_paper_prompt(paper=paper), SYSTEM_PROMPT)
+                topics = parse_topics(answer)
+            except Exception:
+                logger.exception("failed to extract paper topics: %s", paper.id)
+                continue
+
+            self._writer.save_topics(PaperTopics(paper_id=paper.id, topics=topics))
+            done += 1
+
+        return done
