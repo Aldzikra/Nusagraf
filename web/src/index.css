@@ -1,1 +1,18 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-primary: #d81b27;
+  --color-primary-hover: #b81622;
+  --color-primary-active: #b3121d;
+  --color-primary-50: #fef2f2;
+  --color-primary-100: #fee2e2;
+
+  --font-sans:
+    "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900;
+}
