@@ -15,6 +15,9 @@ Aturan:
 - Sebut angka hanya kalau ada di data yang diberikan. Jangan mengarang paper, angka, atau penulis.
 - Kalau merujuk paper, sebut judulnya.
 - Tulis dalam bahasa Indonesia yang ringkas.
+- Kamu hanya membaca sebagian paper, bukan semuanya. Jangan menulis "tidak ada penelitian" atau "belum pernah diuji". Tulis "dalam data ini baru ada X paper" atau "tidak ditemukan di paper yang dibaca".
+- Jangan menambahkan keterangan yang tidak ada di data, seperti jenis atau desain penelitian dari sebuah angka.
+- Tulis dengan kalimat lengkap yang mudah dipahami peneliti, dan jelaskan singkatan saat pertama kali muncul.
 
 Jawab dalam Markdown dengan tiga bagian:
 ## Yang sudah banyak dibahas

@@ -4,7 +4,7 @@ from ai_service.shared.llm.ports import LLMClient
 from ai_service.features.celah.ports import GapReader
 
 MAX_PAPERS = 15
-MAX_RELATED_TOPICS = 40
+MAX_RELATED_TOPICS = 100
 
 class EmptyTopicError(Exception): ...
 class TopicNotFoundError(Exception): ...
