@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { fetchTanya, type TanyaData } from "./api";
 import Markdown from "../../shared/Markdown";
 
-const Celah = () => {
+const Tanya = () => {
   const [topic, setTopic] = useState("");
   const [result, setResult] = useState<TanyaData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -84,4 +84,4 @@ const Celah = () => {
   );
 };
 
-export default Celah;
+export default Tanya;
