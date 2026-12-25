@@ -1,3 +1,5 @@
+from ai_service.features.tanya.adapters.neo4j_source_reader import Neo4jSourceReader
+from ai_service.features.tanya.service import TanyaService
 from ai_service.features.celah.service import CelahService
 from functools import lru_cache
 
@@ -33,3 +35,9 @@ def get_celah_service() -> CelahService:
     client = get_neo4j_client()
     reader = Neo4jGapReader(client)
     return CelahService(reader=reader, llm=get_llm_client())
+
+@lru_cache
+def get_tanya_service() -> TanyaService:
+    client = get_neo4j_client()
+    reader=Neo4jSourceReader(client)
+    return TanyaService(reader=reader, llm=get_llm_client())
