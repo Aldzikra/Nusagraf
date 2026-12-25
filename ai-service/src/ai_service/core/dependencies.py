@@ -1,9 +1,11 @@
+from ai_service.features.celah.service import CelahService
 from functools import lru_cache
 
 from ai_service.core.config import get_settings
 from ai_service.shared.graph.neo4j_client import Neo4jClient
 from ai_service.shared.llm.openai_client import OpenAICompatClient
 from ai_service.shared.llm.ports import LLMClient
+from ai_service.features.celah.adapters.neo4j_gap_reader import Neo4jGapReader
 
 
 @lru_cache
@@ -25,3 +27,9 @@ def get_llm_client() -> LLMClient:
         model=settings.llm_model,
         timeout_seconds=settings.llm_timeout_seconds
     )
+    
+@lru_cache
+def get_celah_service() -> CelahService:
+    client = get_neo4j_client()
+    reader = Neo4jGapReader(client)
+    return CelahService(reader=reader, llm=get_llm_client())

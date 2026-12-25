@@ -1,5 +1,4 @@
 from typing import Protocol
-
 from ai_service.features.extract.domain import PaperText, PaperTopics
 
 
