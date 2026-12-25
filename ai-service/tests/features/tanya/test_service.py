@@ -11,12 +11,15 @@ SOURCE = Source(id="W1", title="A")
 
 
 class FakeReader:
-    def __init__(self, sources: list[Source]) -> None:
+    def __init__(self, sources: list[Source], by_topic: list[Source]) -> None:
         self._sources = sources
+        self._by_topic = by_topic
 
     def find_relevant(self, query: str, limit: int) -> list[Source]:
         return self._sources
-
+    
+    def find_by_topic(self, query: str, limit: int) -> list[Source]:
+        return self._by_topic
 
 class FakeLLM:
     def complete(self, prompt: str, system_prompt: str | None = None) -> str:
@@ -24,7 +27,7 @@ class FakeLLM:
 
 
 def test_ask_returns_answer_with_sources():
-    service = TanyaService(reader=FakeReader([SOURCE]), llm=FakeLLM())
+    service = TanyaService(reader=FakeReader([SOURCE], []), llm=FakeLLM())
 
     result = service.ask("  apa penyebab stunting? ")
 
@@ -33,14 +36,25 @@ def test_ask_returns_answer_with_sources():
 
 
 def test_ask_raises_when_question_empty():
-    service = TanyaService(reader=FakeReader([SOURCE]), llm=FakeLLM())
+    service = TanyaService(reader=FakeReader([SOURCE], []), llm=FakeLLM())
 
     with pytest.raises(EmptyQuestionError):
         service.ask("   ")
 
 
 def test_ask_raises_when_no_source():
-    service = TanyaService(reader=FakeReader([]), llm=FakeLLM())
+    service = TanyaService(reader=FakeReader([], []), llm=FakeLLM())
     
     with pytest.raises(NoSourceError):
         service.ask("  apa penyebab stunting? ")
+        
+def test_ask_merges_sources_without_duplicates():
+    other = Source(id="W2", title="B")
+    service = TanyaService(
+        reader=FakeReader(sources=[SOURCE, other], by_topic=[other]),
+        llm=FakeLLM(),
+    )
+
+    result = service.ask("apa penyebab stunting?")
+
+    assert result.sources == (other, SOURCE)
