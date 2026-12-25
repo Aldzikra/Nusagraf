@@ -23,10 +23,6 @@ type Answer struct {
 	Sources []Source
 }
 
-type Repository interface {
-	FindRelevant(ctx context.Context, query string, limit int) ([]Source, error)
-}
-
-type LLMClient interface {
-	Ask(ctx context.Context, systemPrompt, userPrompt string) (string, error)
+type Answerer interface {
+	Ask(ctx context.Context, question string) (*Answer, error)
 }

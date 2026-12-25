@@ -11,7 +11,6 @@ import (
 	"github.com/aldzikra/nusagraf/internal/features/search"
 	"github.com/aldzikra/nusagraf/internal/features/tanya"
 	"github.com/aldzikra/nusagraf/internal/server"
-	"github.com/aldzikra/nusagraf/pkg/ai-client/openai"
 	"github.com/aldzikra/nusagraf/pkg/config"
 	"github.com/aldzikra/nusagraf/pkg/database"
 	"github.com/aldzikra/nusagraf/pkg/middleware"
@@ -59,13 +58,8 @@ func main() {
 	paperUC := paper.NewUsecase(paperRepo)
 
 	// -- Tanya Wiring -- //
-	tanyaRepo := tanya.NewNeo4jRepository(driver)
-	tanyaLLM := openai.NewOpenAICompatClient(
-		cfg.LLM_BASE_URL,
-		cfg.LLM_API_KEY,
-		cfg.LLM_MODEL,
-	)
-	tanyaUC := tanya.NewUsecase(tanyaRepo, tanyaLLM)
+	tanyaAnswerer := tanya.NewAIAnswerer(cfg.AIUrlService)
+	tanyaUC := tanya.NewUsecase(tanyaAnswerer)
 
 	// -- Peta Wiring -- //
 	petaRepo := peta.NewNeo4jRepository(driver)
