@@ -9,9 +9,9 @@ import (
 )
 
 type Config struct {
-	DatabaseURL, Port, JwtSecret, CORSOrigin string
-	Neo4jURI, Neo4jUser, Neo4jPass           string
-	LLM_BASE_URL, LLM_API_KEY, LLM_MODEL     string
+	DatabaseURL, Port, JwtSecret, CORSOrigin           string
+	Neo4jURI, Neo4jUser, Neo4jPass                     string
+	LLM_BASE_URL, LLM_API_KEY, LLM_MODEL, AIUrlService string
 }
 
 func Load() (*Config, error) {
@@ -31,6 +31,7 @@ func Load() (*Config, error) {
 		LLM_BASE_URL: os.Getenv("LLM_BASE_URL"),
 		LLM_API_KEY:  os.Getenv("LLM_API_KEY"),
 		LLM_MODEL:    os.Getenv("LLM_MODEL"),
+		AIUrlService: os.Getenv("AI_SERVICE_URL"),
 	}
 
 	if config.Port == "" {
@@ -43,6 +44,10 @@ func Load() (*Config, error) {
 
 	if config.JwtSecret == "" {
 		return nil, errors.New("JWT_SECRET is not set")
+	}
+
+	if config.AIUrlService == "" {
+		return nil, errors.New("AI_SERVICE_URL is not set")
 	}
 
 	return config, nil

@@ -72,8 +72,8 @@ func main() {
 	petaUC := peta.NewUseCase(petaRepo)
 
 	// -- Celah Wiring -- //
-	celahRepo := celah.NewNeo4jRepository(driver)
-	celahUC := celah.NewUsecase(celahRepo, tanyaLLM)
+	celahFinder := celah.NewAIGapFinder(cfg.AIUrlService)
+	celahUC := celah.NewUsecase(celahFinder)
 
 	server.RegisterRoutes(api, &server.RoutesHandler{
 		Search: search.NewHandler(searchUC),

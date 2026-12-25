@@ -26,10 +26,6 @@ type GapResult struct {
 	Analysis   string
 }
 
-type Repository interface {
-	FindPaperByTopic(ctx context.Context, topic string) ([]PaperSummary, error)
-}
-
-type LLMClient interface {
-	Ask(ctx context.Context, systemPrompt, userPrompt string) (string, error)
+type GapFinder interface {
+	FindGap(ctx context.Context, topic string) (GapResult, error)
 }
