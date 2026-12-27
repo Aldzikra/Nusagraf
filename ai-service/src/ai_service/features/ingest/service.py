@@ -9,7 +9,7 @@ class IngestService:
         self._src = source
         self._writer = writer
 
-    def run(self, query: str, limit: int, since: date | None = None) -> int:
+    def run(self, query: str, limit: int, since: date | None = None, workspace_id: str | None = None) -> int:
         query = query.strip()
         if not query:
             raise EmptyQueryError()
@@ -20,5 +20,8 @@ class IngestService:
             return 0
 
         total = self._writer.save_papers(papers=papers)
+
+        if workspace_id:
+            self._writer.link_workspace(workspace_id, papers)
 
         return total

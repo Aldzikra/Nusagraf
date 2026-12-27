@@ -18,6 +18,14 @@ SET a.name = row.name
 MERGE (a)-[:AUTHORED]->(p)
 """
 
+LINK_WORKSPACE = """
+MERGE (w:Workspace {id: $workspaceId})
+WITH w
+UNWIND $paperIds AS paperId
+MATCH (p:Paper {id: paperId})
+MERGE (w)-[:CONTAINS]->(p)
+"""
+
 class Neo4jGraphWriter:
     def __init__(self, client: Neo4jClient) -> None:
         self._client = client
@@ -28,6 +36,11 @@ class Neo4jGraphWriter:
         self._client.query(SAVE_AUTHORS, {"rows": _to_author_rows(papers)})
         return result[0]["total"]
 
+    def link_workspace(self, workspace_id: str, papers: list[Paper]) -> None:
+        self._client.query(LINK_WORKSPACE, {
+            "workspaceId": workspace_id,
+            "paperIds": [paper.id for paper in papers],
+        })
 
 def _to_row(paper: Paper) -> dict[str, Any]:
     return {

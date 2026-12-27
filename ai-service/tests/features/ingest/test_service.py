@@ -11,8 +11,14 @@ class FakeSource:
         return self._papers
 
 class FakeWriter:
+    def __init__(self) -> None:
+        self.linked: list[tuple[str, int]] = []
+
     def save_papers(self, papers: list[Paper]) -> int:
         return len(papers)
+
+    def link_workspace(self, workspace_id: str, papers: list[Paper]) -> None:
+        self.linked.append((workspace_id, len(papers)))
 
 def test_run_returns_saved_count():
     papers = [Paper(id="W1", title="A"), Paper(id="W2", title="B")]
@@ -35,3 +41,11 @@ def test_run_raises_when_query_empty():
 
     with pytest.raises(EmptyQueryError):
         service.run("", 10)
+        
+def test_run_links_papers_to_workspace():
+    writer = FakeWriter()
+    papers = [Paper(id="W1", title="A"), Paper(id="W2", title="B")]
+
+    IngestService(source=FakeSource(papers=papers), writer=writer).run("stunting", 10, workspace_id="ws-1")
+
+    assert writer.linked == [("ws-1", 2)]
