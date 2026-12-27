@@ -1,3 +1,11 @@
+from ai_service.features.extract.service import ExtractService
+from ai_service.features.ingest.adapters.neo4j_writer import Neo4jGraphWriter
+from ai_service.features.ingest.adapters.openalex import OpenAlexSource
+from ai_service.features.ingest.service import IngestService
+from ai_service.features.workspace.terms import TermService
+from ai_service.features.workspace.adapters.neo4j_workspace_store import Neo4jWorkspaceStore
+from ai_service.features.extract.adapters.neo4j_topic_store import Neo4jTopicStore
+from ai_service.features.workspace.service import WorkspaceService
 from ai_service.features.tanya.adapters.neo4j_source_reader import Neo4jSourceReader
 from ai_service.features.tanya.service import TanyaService
 from ai_service.features.celah.service import CelahService
@@ -41,3 +49,15 @@ def get_tanya_service() -> TanyaService:
     client = get_neo4j_client()
     reader=Neo4jSourceReader(client)
     return TanyaService(reader=reader, llm=get_llm_client())
+
+@lru_cache
+def get_workspace_service() -> WorkspaceService:
+    client = get_neo4j_client()
+    llm = get_llm_client()
+    topics = Neo4jTopicStore(client)
+    return WorkspaceService(
+        store=Neo4jWorkspaceStore(client),
+        terms=TermService(llm),
+        ingestor=IngestService(OpenAlexSource(get_settings().openalex_api_key), Neo4jGraphWriter(client)),
+        extractor=ExtractService(topics, llm, topics),
+    )
