@@ -21,3 +21,23 @@ class GapResult:
     papers: tuple[GapPaper, ...]
     related_topics: tuple[RelatedTopic, ...]
     analysis: str
+
+@dataclass(frozen=True)
+class SubTopic:
+    name: str
+    terms: tuple[str, ...]
+    
+@dataclass(frozen=True)
+class RankedGap:
+    name: str
+    alone: int
+    both: int
+    both_all_time: int
+    score: int
+    
+@dataclass(frozen=True)
+class GapInsight:
+    title: str
+    topics: tuple[str, ...]
+    reason: str
+    direction: str
