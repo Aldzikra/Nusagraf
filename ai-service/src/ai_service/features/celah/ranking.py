@@ -2,7 +2,7 @@ from datetime import date
 
 from ai_service.features.celah.domain import RankedGap, SubTopic
 from ai_service.features.celah.ports import PaperCounter
-from ai_service.features.celah.query import any_of, both_of
+from ai_service.shared.openalex.query import any_of, both_of
 from ai_service.features.celah.scoring import gap_score
 
 

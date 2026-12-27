@@ -7,3 +7,6 @@ class PaperIngestor(Protocol):
 
 class TopicExtractor(Protocol):
     def run(self, limit: int, workspace_id: str | None = None) -> int: ...
+    
+class TermFinder(Protocol):
+    def find(self, topic: str) -> list[str]: ...

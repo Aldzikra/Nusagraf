@@ -1,4 +1,4 @@
-from ai_service.features.celah.query import any_of, both_of
+from ai_service.shared.openalex.query import any_of, both_of
 
 
 def test_any_of_joins_terms_with_or():
