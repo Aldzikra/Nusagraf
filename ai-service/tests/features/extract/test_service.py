@@ -4,8 +4,10 @@ from ai_service.features.extract.service import ExtractService
 class FakeReader:
     def __init__(self, papers: list[PaperText]) -> None:
         self._papers = papers
+        self.workspace_id: str | None = None
 
-    def find_unprocessed(self, limit: int) -> list[PaperText]:
+    def find_unprocessed(self, limit: int, workspace_id: str | None = None) -> list[PaperText]:
+        self.workspace_id = workspace_id
         return self._papers
 
     def find_topic_names(self, limit: int) -> list[str]:
@@ -53,3 +55,10 @@ def test_run_skips_paper_when_llm_answer_is_invalid():
 
     assert done == 1
     assert writer.saved == [PaperTopics(paper_id="W2", topics=("stunting",))]
+    
+def test_run_only_reads_papers_from_workspace():
+    reader = FakeReader([])
+
+    ExtractService(reader=reader, llm=FakeLLM(), writer=FakeWriter()).run(10, "ws-1")
+
+    assert reader.workspace_id == "ws-1"
