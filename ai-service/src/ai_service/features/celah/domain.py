@@ -41,3 +41,8 @@ class GapInsight:
     topics: tuple[str, ...]
     reason: str
     direction: str
+    
+@dataclass(frozen=True)
+class GapReport:
+    gaps: tuple[RankedGap, ...]
+    insights: tuple[GapInsight, ...]

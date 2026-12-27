@@ -10,3 +10,6 @@ class GapReader(Protocol):
     
 class PaperCounter(Protocol):
     def count(self, query: str, since: date | None = None) -> int: ... 
+    
+class WorkspaceTopicReader(Protocol):
+    def find_topics(self, workspace_id: str, main_topic: str, limit: int) -> list[str]: ...
