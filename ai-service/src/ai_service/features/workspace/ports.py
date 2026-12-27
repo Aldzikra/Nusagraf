@@ -1,3 +1,4 @@
+from ai_service.features.workspace.domain import WorkspaceProgress
 from datetime import date
 from typing import Protocol
 
@@ -10,3 +11,7 @@ class TopicExtractor(Protocol):
     
 class TermFinder(Protocol):
     def find(self, topic: str) -> list[str]: ...
+    
+class WorkspaceStore(Protocol):
+    def set_status(self, workspace_id: str, status: str) -> None: ...
+    def get_progress(self, workspace_id: str) -> WorkspaceProgress | None: ...
