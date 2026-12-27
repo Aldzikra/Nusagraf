@@ -18,7 +18,7 @@ class OpenAlexCounter:
             f"{self._baseUrl}/works",
             timeout=self._timeout,
             params={
-                "search.title_abstract_keywords": query,
+                "search.title_abstract_keywords.exact": query,
                 "filter": ",".join(filters),
                 "per_page": 1,
                 "api_key": self._api
