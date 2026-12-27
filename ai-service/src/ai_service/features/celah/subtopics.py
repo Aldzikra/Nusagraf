@@ -6,8 +6,7 @@ from ai_service.features.celah.terms import TERMS_SYSTEM_PROMPT, build_terms_pro
 
 logger = logging.getLogger(__name__)
 
-MAX_ATTEMPTS = 3
-
+MAX_ATTEMPTS = 5
 
 class SubTopicError(Exception):
     pass

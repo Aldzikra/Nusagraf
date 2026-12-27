@@ -1,6 +1,6 @@
 import pytest
 
-from ai_service.features.celah.subtopics import SubTopicError, SubTopicService
+from ai_service.features.celah.subtopics import SubTopicError, SubTopicService, MAX_ATTEMPTS
 
 GOOD = '{"subtopics": [{"name": "pestisida", "terms": ["pestisida", "pesticide"]}]}'
 
@@ -22,7 +22,7 @@ def test_build_retries_when_answer_is_empty():
 
 
 def test_build_raises_after_three_empty_answers():
-    service = SubTopicService(FakeLLM(["", "", ""]))
+    service = SubTopicService(FakeLLM([""] * MAX_ATTEMPTS))
 
     with pytest.raises(SubTopicError):
         service.build(["pestisida"])
