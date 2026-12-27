@@ -1,11 +1,12 @@
 from ai_service.features.celah.insight_service import InsightService
 from ai_service.features.celah.ranking import GapRankingService
 from ai_service.features.celah.subtopics import SubTopicService
-from ai_service.features.celah.ports import TermFinder, WorkspaceTopicReader
+from ai_service.features.celah.ports import TermFinder, WorkspaceTopicReader, GapReportStore
 from ai_service.features.celah.ports import WorkspaceTopicReader
 from ai_service.features.celah.domain import GapReport
 from datetime import date, timedelta
 
+class ReportNotFoundError(Exception): ...
 
 MAX_TOPICS = 120
 TOP_GAPS = 15
@@ -18,13 +19,15 @@ class GapReportService:
         terms: TermFinder,
         subtopics: SubTopicService,
         ranking: GapRankingService,
-        insights: InsightService
+        insights: InsightService,
+        store: GapReportStore
     ) -> None:
         self._topics = topics
         self._terms = terms
         self._subtopics = subtopics
         self._ranking = ranking
         self._insights = insights
+        self._store = store
         
     def build(self, workspace_id: str, topic: str) -> GapReport:
         since = date.today() - MAX_AGE
@@ -35,3 +38,13 @@ class GapReportService:
         insights = self._insights.explain(topic, gaps[:TOP_GAPS])
         
         return GapReport(gaps=tuple(gaps), insights=tuple(insights))
+    
+    def run(self, workspace_id: str, topic: str) -> None:
+        report = self.build(workspace_id, topic)
+        self._store.save(workspace_id, report)
+
+    def get(self, workspace_id: str) -> GapReport:
+        report = self._store.get(workspace_id)
+        if not report:
+            raise ReportNotFoundError()
+        return report

@@ -1,8 +1,11 @@
 from datetime import date
+import pytest
+
+from ai_service.features.celah.domain import GapReport
 
 from ai_service.features.celah.insight_service import InsightService
 from ai_service.features.celah.ranking import GapRankingService
-from ai_service.features.celah.report_service import GapReportService
+from ai_service.features.celah.report_service import GapReportService, ReportNotFoundError
 from ai_service.features.celah.subtopics import SubTopicService
 
 TERMS = '{"subtopics": [{"name": "hidroponik", "terms": ["hidroponik", "hydroponics"]}]}'
@@ -36,15 +39,42 @@ class FakeLLM:
         return self._answers.pop(0)
 
 
-def test_build_connects_topics_scores_and_insights():
-    counter = FakeCounter()
+class FakeStore:
+    def __init__(self) -> None:
+        self.reports: dict[str, GapReport] = {}
+
+    def save(self, workspace_id: str, report: GapReport) -> None:
+        self.reports[workspace_id] = report
+
+    def get(self, workspace_id: str) -> GapReport | None:
+        return self.reports.get(workspace_id)
+
+
+def make_service(counter: FakeCounter) -> GapReportService:
     llm = FakeLLM([TERMS, INSIGHT])
-    service = GapReportService(
-        FakeTopics(), FakeTerms(), SubTopicService(llm), GapRankingService(counter), InsightService(llm)
+    return GapReportService(
+        FakeTopics(), FakeTerms(), SubTopicService(llm), GapRankingService(counter), InsightService(llm), FakeStore()
     )
 
-    report = service.build("ws-1", "energi surya")
+
+def test_build_connects_topics_scores_and_insights():
+    counter = FakeCounter()
+
+    report = make_service(counter).build("ws-1", "energi surya")
 
     assert [gap.name for gap in report.gaps] == ["hidroponik"]
     assert [insight.title for insight in report.insights] == ["Pertanian"]
     assert '("hidroponik" OR "hydroponics") AND ("energi surya" OR "solar energy")' in counter.queries
+
+
+def test_run_saves_report_for_later():
+    service = make_service(FakeCounter())
+
+    service.run("ws-1", "energi surya")
+
+    assert [gap.name for gap in service.get("ws-1").gaps] == ["hidroponik"]
+
+
+def test_get_raises_when_report_not_ready():
+    with pytest.raises(ReportNotFoundError):
+        make_service(FakeCounter()).get("ws-1")

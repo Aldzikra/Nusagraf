@@ -1,7 +1,6 @@
 from datetime import date
 from ai_service.features.celah.domain import GapPaper, RelatedTopic, GapReport
 from typing import Protocol
- 
 
 class GapReader(Protocol):
     def count_papers(self, topic: str) -> int: ...
@@ -20,3 +19,5 @@ class TermFinder(Protocol):
 class GapReportStore(Protocol):
     def save(self, workspace_id: str, report: GapReport) -> None: ...
     def get(self, workspace_id: str) -> GapReport | None: ...
+    
+    
