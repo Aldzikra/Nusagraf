@@ -2,7 +2,7 @@ from datetime import date
 
 from ai_service.features.celah.insight_service import InsightService
 from ai_service.features.celah.ranking import GapRankingService
-from ai_service.features.celah.reports_service import GapReportService
+from ai_service.features.celah.report_service import GapReportService
 from ai_service.features.celah.subtopics import SubTopicService
 
 TERMS = '{"subtopics": [{"name": "hidroponik", "terms": ["hidroponik", "hydroponics"]}]}'

@@ -16,10 +16,10 @@ class SubTopicService:
     def __init__(self, llm: LLMClient):
         self._llm = llm
 
-    def build(self, names: list[str]) -> list[SubTopic]:
+    def build(self, names: list[str], main_topic: str = "") -> list[SubTopic]:
         if not names:
             return []
-        prompt = build_terms_prompt(names)
+        prompt = build_terms_prompt(names, main_topic)
         for attempt in range(1, MAX_ATTEMPTS + 1):
             answer = self._llm.complete(prompt, TERMS_SYSTEM_PROMPT) or ""
             subtopics = parse_terms(answer)

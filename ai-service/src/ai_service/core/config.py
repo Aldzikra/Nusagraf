@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     llm_base_url: str = "http://localhost:20128/v1"
     llm_api_key: str = ""
     llm_model: str = "nusagraf"
-    llm_timeout_seconds: float = 60.0
+    llm_timeout_seconds: float = 200.0
 
     # Openalex
     openalex_api_key: str = ""

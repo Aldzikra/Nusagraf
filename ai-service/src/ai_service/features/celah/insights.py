@@ -20,6 +20,7 @@ Aturan:
 - Jangan menulis angka apa pun. Angka sudah ditampilkan terpisah.
 - Jangan menulis "belum pernah diteliti". Tulis "masih jarang dibahas".
 - Jelaskan hubungannya sebagai kemungkinan, bukan fakta yang sudah terbukti.
+- Pilih 3 sampai 5 tema yang paling layak diteliti. Utamakan penerapan yang konkret.
 - Alasan dan arah riset masing-masing 1 sampai 2 kalimat, dalam bahasa Indonesia yang mudah dipahami.
 
 Jawab hanya dengan JSON, tanpa penjelasan:

@@ -13,3 +13,6 @@ class PaperCounter(Protocol):
     
 class WorkspaceTopicReader(Protocol):
     def find_topics(self, workspace_id: str, main_topic: str, limit: int) -> list[str]: ...
+    
+class TermFinder(Protocol):
+    def find(self, topic: str) -> list[str]: ...

@@ -24,3 +24,13 @@ def test_rank_puts_rare_combination_first():
 
 def test_rank_returns_empty_without_subtopics():
     assert GapRankingService(FakeCounter()).rank(["stunting"], [], SINCE) == []
+    
+class NeverTogetherCounter:
+    def count(self, query: str, since: date | None = None) -> int:
+        return 0 if "AND" in query else 1000
+
+
+def test_rank_skips_topic_never_combined_with_main_topic():
+    subs = [SubTopic("status gizi", ("status gizi",))]
+
+    assert GapRankingService(NeverTogetherCounter()).rank(["energi surya"], subs, SINCE) == []
