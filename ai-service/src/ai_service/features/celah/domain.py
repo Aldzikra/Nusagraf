@@ -34,3 +34,10 @@ class RankedGap:
     both: int
     both_all_time: int
     score: int
+    
+@dataclass(frozen=True)
+class GapInsight:
+    title: str
+    topics: tuple[str, ...]
+    reason: str
+    direction: str
