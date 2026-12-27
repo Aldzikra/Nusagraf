@@ -1,9 +1,11 @@
+from datetime import date
 from typing import Any
 
 import httpx
 
 from ai_service.features.ingest.domain import Author, Paper
 
+class OpenAlexError(Exception): ...
 
 class OpenAlexSource:
     def __init__(self, api_key: str, base_url: str = "https://api.openalex.org", timeout: float = 30.0) -> None:
@@ -11,10 +13,14 @@ class OpenAlexSource:
         self._base_url = base_url 
         self._timeout = timeout 
 
-    def find_paper(self, query: str, limit: int) -> list[Paper]:
+    def find_paper(self, query: str, limit: int, since: date | None = None) -> list[Paper]:
+        filters = ["institutions.country_code:id"]
+        if since:
+            filters.append(f"from_publication_date:{since.isoformat()}")
+
         params = {
             "search.title_abstract_keywords": query,
-            "filter": "institutions.country_code:id",
+            "filter": ",".join(filters),
             "per_page": min(limit, 100),
             "api_key": self._api_key
         }
@@ -25,7 +31,8 @@ class OpenAlexSource:
         with httpx.Client(timeout=self._timeout) as client:
             while len(papers) < limit:
                 res = client.get(f"{self._base_url}/works", params={**params, "page":page})
-                res.raise_for_status()
+                if res.status_code != 200:
+                    raise OpenAlexError(f"Openalex error: {res.status_code}")
 
                 works = res.json()["results"]
                 if not works:

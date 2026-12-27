@@ -1,3 +1,4 @@
+from datetime import date
 from ai_service.features.ingest.ports import GraphWriter, PaperSource
 
 
@@ -8,12 +9,12 @@ class IngestService:
         self._src = source
         self._writer = writer
 
-    def run(self, query: str, limit: int) -> int:
+    def run(self, query: str, limit: int, since: date | None = None) -> int:
         query = query.strip()
         if not query:
             raise EmptyQueryError()
 
-        papers = self._src.find_paper(query=query,limit=limit)
+        papers = self._src.find_paper(query=query,limit=limit, since=since)
 
         if not papers:
             return 0

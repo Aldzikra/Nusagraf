@@ -1,3 +1,4 @@
+from datetime import date
 import pytest
 from ai_service.features.ingest.service import IngestService, EmptyQueryError
 from ai_service.features.ingest.domain import Paper
@@ -6,7 +7,7 @@ class FakeSource:
     def __init__(self, papers: list[Paper]) -> None:
         self._papers = papers
 
-    def find_paper(self, query: str, limit: int) -> list[Paper]:
+    def find_paper(self, query: str, limit: int, since: date | None = None) -> list[Paper]:
         return self._papers
 
 class FakeWriter:
