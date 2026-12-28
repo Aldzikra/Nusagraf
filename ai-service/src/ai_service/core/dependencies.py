@@ -1,3 +1,9 @@
+from ai_service.features.celah.adapters.neo4j_report_store import Neo4jReportStore
+from ai_service.features.celah.insight_service import InsightService
+from ai_service.features.celah.ranking import GapRankingService
+from ai_service.features.celah.adapters.openalex_counter import OpenAlexCounter
+from ai_service.features.celah.subtopics import SubTopicService
+from ai_service.features.celah.report_service import GapReportService
 from ai_service.features.extract.service import ExtractService
 from ai_service.features.ingest.adapters.neo4j_writer import Neo4jGraphWriter
 from ai_service.features.ingest.adapters.openalex import OpenAlexSource
@@ -9,6 +15,7 @@ from ai_service.features.workspace.service import WorkspaceService
 from ai_service.features.tanya.adapters.neo4j_source_reader import Neo4jSourceReader
 from ai_service.features.tanya.service import TanyaService
 from ai_service.features.celah.service import CelahService
+from ai_service.features.celah.adapters.neo4j_workspace_topics import Neo4jWorkspaceTopics
 from functools import lru_cache
 
 from ai_service.core.config import get_settings
@@ -60,4 +67,18 @@ def get_workspace_service() -> WorkspaceService:
         terms=TermService(llm),
         ingestor=IngestService(OpenAlexSource(get_settings().openalex_api_key), Neo4jGraphWriter(client)),
         extractor=ExtractService(topics, llm, topics),
+        reporter=get_gap_report_service(),
+    )
+
+@lru_cache
+def get_gap_report_service() -> GapReportService:
+    client = get_neo4j_client()
+    llm = get_llm_client()
+    return GapReportService(
+        topics=Neo4jWorkspaceTopics(client),
+        terms=TermService(llm),
+        subtopics=SubTopicService(llm),
+        ranking=GapRankingService(OpenAlexCounter(get_settings().openalex_api_key)),
+        insights=InsightService(llm),
+        store=Neo4jReportStore(client),
     )

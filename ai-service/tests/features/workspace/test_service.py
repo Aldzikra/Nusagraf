@@ -46,31 +46,53 @@ class FakeExtractor:
         return 4
 
 
-def test_prepare_ingests_then_extracts_for_workspace():
-    store, ingestor, extractor = FakeStore(), FakeIngestor(), FakeExtractor()
+class FakeReporter:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
 
-    result = WorkspaceService(store, FakeTerms(), ingestor, extractor).prepare("ws-1", " stunting ")
+    def run(self, workspace_id: str, topic: str) -> None:
+        self.calls.append((workspace_id, topic))
+
+
+class BrokenReporter:
+    def run(self, workspace_id: str, topic: str) -> None:
+        raise RuntimeError("quota habis")
+
+
+def test_prepare_ingests_extracts_then_reports():
+    store, ingestor, extractor, reporter = FakeStore(), FakeIngestor(), FakeExtractor(), FakeReporter()
+
+    result = WorkspaceService(store, FakeTerms(), ingestor, extractor, reporter).prepare("ws-1", " stunting ")
 
     assert result == WorkspaceResult(papers=5, extracted=4)
     assert ingestor.calls == [('("stunting" OR "stunted")', "ws-1")]
     assert extractor.calls == ["ws-1"]
-    assert store.statuses == ["preparing", "ready"]
+    assert reporter.calls == [("ws-1", "stunting")]
+    assert store.statuses == ["preparing", "analyzing", "ready"]
+
+
+def test_prepare_stays_ready_when_report_fails():
+    store = FakeStore()
+
+    WorkspaceService(store, FakeTerms(), FakeIngestor(), FakeExtractor(), BrokenReporter()).prepare("ws-1", "stunting")
+
+    assert store.statuses == ["preparing", "analyzing", "ready"]
 
 
 def test_prepare_marks_failed_when_ingest_breaks():
     store = FakeStore()
 
     with pytest.raises(RuntimeError):
-        WorkspaceService(store, FakeTerms(), BrokenIngestor(), FakeExtractor()).prepare("ws-1", "stunting")
+        WorkspaceService(store, FakeTerms(), BrokenIngestor(), FakeExtractor(), FakeReporter()).prepare("ws-1", "stunting")
 
     assert store.statuses == ["preparing", "failed"]
 
 
 def test_prepare_raises_when_topic_empty():
     with pytest.raises(EmptyTopicError):
-        WorkspaceService(FakeStore(), FakeTerms(), FakeIngestor(), FakeExtractor()).prepare("ws-1", "  ")
+        WorkspaceService(FakeStore(), FakeTerms(), FakeIngestor(), FakeExtractor(), FakeReporter()).prepare("ws-1", "  ")
 
 
 def test_progress_raises_when_workspace_not_found():
     with pytest.raises(WorkspaceNotFoundError):
-        WorkspaceService(FakeStore(), FakeTerms(), FakeIngestor(), FakeExtractor()).progress("ws-1")
+        WorkspaceService(FakeStore(), FakeTerms(), FakeIngestor(), FakeExtractor(), FakeReporter()).progress("ws-1")
