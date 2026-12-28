@@ -19,14 +19,17 @@ Aturan:
 - Istilah harus spesifik. Jangan pakai singkatan yang punya banyak arti.
 - Lewati topik yang terlalu umum jika berdiri sendiri, misalnya "pengetahuan", "kebijakan", "edukasi", "sikap", "teknologi", atau "sosialisasi".
 - Pencarian mencocokkan kata persis. Untuk istilah bahasa Inggris, tulis bentuk tunggal dan jamaknya jika keduanya lazim.
+- Lewati topik yang artinya sama dengan topik utama.
+- Kalau ragu apakah sebuah topik konkret bisa diterapkan pada topik utama, pertahankan.
+- Lewati bidang luas yang berdiri sendiri dan tidak khas untuk topik utama, misalnya "umkm", "digital marketing", atau "media pembelajaran". Pertahankan penerapan yang konkret, misalnya "cold storage" atau "hidroponik".
 
 Jawab hanya dengan JSON, tanpa penjelasan:
 {"subtopics": [{"name": "pestisida", "terms": ["pestisida", "pesticide", "pesticides"]}]}
 """
 
 
-def build_terms_prompt(names: list[str]) -> str:
-    return "Daftar topik:\n" + "\n".join(f"- {name}" for name in names)
+def build_terms_prompt(names: list[str], main_topic: str = "") -> str:
+    return f"Topik utama: {main_topic}\n\nDaftar topik:\n" + "\n".join(f"- {name}" for name in names)
 
 
 def parse_terms(text: str) -> list[SubTopic]:

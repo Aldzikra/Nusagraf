@@ -17,8 +17,8 @@ class ExtractService:
         self._llm = llm
         self._writer = writer
 
-    def run(self, limit: int) -> int:
-        papers = self._reader.find_unprocessed(limit)
+    def run(self, limit: int, workspace_id: str | None = None) -> int:
+        papers = self._reader.find_unprocessed(limit, workspace_id)
         done = 0
 
         for paper in papers:

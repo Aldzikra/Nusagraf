@@ -2,11 +2,19 @@ import httpx
 
 
 class OpenAICompatClient:
-    def __init__(self, base_url: str, api_key: str, model: str, timeout_seconds: float = 60.0) -> 'None':
-            self._base_url = base_url.rstrip("/")
-            self._api_key = api_key
-            self._model = model
-            self._timeout = timeout_seconds
+    def __init__(
+        self,
+        base_url: str,
+        api_key: str,
+        model: str,
+        timeout_seconds: float = 180.0,
+        max_tokens: int = 16000,
+    ) -> None:
+        self._base_url = base_url.rstrip("/")
+        self._api_key = api_key
+        self._model = model
+        self._timeout = timeout_seconds
+        self._max_tokens = max_tokens
     
     def complete(self, prompt: str, system_prompt: str | None = None) -> str:
         messages: list[dict[str, str]] = []
@@ -17,7 +25,8 @@ class OpenAICompatClient:
         payload = {
             "model": self._model,
             "stream": False,
-            "messages": messages
+            "messages": messages,
+            "max_tokens": self._max_tokens
         }
 
         headers = {
