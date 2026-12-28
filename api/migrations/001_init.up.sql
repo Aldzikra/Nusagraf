@@ -112,3 +112,12 @@ CREATE TABLE ingest_jobs (
     created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX ingest_jobs_status_idx ON ingest_jobs (status, created_at);
+
+CREATE TABLE workspaces (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id    uuid REFERENCES users(id) ON DELETE CASCADE,  -- NULL sampai auth dibuat
+    topic      text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX workspaces_user_idx ON workspaces (user_id, created_at DESC);
