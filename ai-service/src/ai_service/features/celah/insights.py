@@ -13,7 +13,6 @@ Kamu menerima topik utama dan daftar subtopik beserta jumlah papernya di OpenAle
 Tugas:
 - Gabungkan subtopik yang satu tema, misalnya "karies gigi" dan "kesehatan mulut".
 - Buang subtopik yang tidak punya hubungan masuk akal dengan topik utama.
-- Pilih paling banyak 5 tema yang paling layak diteliti.
 
 Aturan:
 - Salin nama subtopik persis seperti di daftar.

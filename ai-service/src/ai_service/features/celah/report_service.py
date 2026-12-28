@@ -2,7 +2,6 @@ from ai_service.features.celah.insight_service import InsightService
 from ai_service.features.celah.ranking import GapRankingService
 from ai_service.features.celah.subtopics import SubTopicService
 from ai_service.features.celah.ports import TermFinder, WorkspaceTopicReader, GapReportStore
-from ai_service.features.celah.ports import WorkspaceTopicReader
 from ai_service.features.celah.domain import GapReport
 from datetime import date, timedelta
 
