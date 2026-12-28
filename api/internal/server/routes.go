@@ -6,15 +6,17 @@ import (
 	"github.com/aldzikra/nusagraf/internal/features/peta"
 	"github.com/aldzikra/nusagraf/internal/features/search"
 	"github.com/aldzikra/nusagraf/internal/features/tanya"
+	"github.com/aldzikra/nusagraf/internal/features/workspace"
 	"github.com/gin-gonic/gin"
 )
 
 type RoutesHandler struct {
-	Search *search.Handler
-	Paper  *paper.Handler
-	Tanya  *tanya.Handler
-	Celah  *celah.Handler
-	Peta   *peta.Handler
+	Search    *search.Handler
+	Paper     *paper.Handler
+	Tanya     *tanya.Handler
+	Celah     *celah.Handler
+	Peta      *peta.Handler
+	Workspace *workspace.Handler
 }
 
 func RegisterRoutes(api *gin.RouterGroup, h *RoutesHandler) {
@@ -23,4 +25,8 @@ func RegisterRoutes(api *gin.RouterGroup, h *RoutesHandler) {
 	api.POST("/tanya", h.Tanya.Ask)
 	api.GET("/peta", h.Peta.GetGraph)
 	api.GET("/celah", h.Celah.FindGap)
+
+	api.POST("/workspaces", h.Workspace.Create)
+	api.GET("/workspaces", h.Workspace.List)
+	api.GET("/workspaces/:id", h.Workspace.Progress)
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/aldzikra/nusagraf/internal/features/peta"
 	"github.com/aldzikra/nusagraf/internal/features/search"
 	"github.com/aldzikra/nusagraf/internal/features/tanya"
+	"github.com/aldzikra/nusagraf/internal/features/workspace"
 	"github.com/aldzikra/nusagraf/internal/server"
 	"github.com/aldzikra/nusagraf/pkg/config"
 	"github.com/aldzikra/nusagraf/pkg/database"
@@ -69,12 +70,18 @@ func main() {
 	celahFinder := celah.NewAIGapFinder(cfg.AIUrlService)
 	celahUC := celah.NewUsecase(celahFinder)
 
+	// -- Workspace Wiring -- //
+	workspaceRepo := workspace.NewPostgresRepository(pool)
+	workspacePreparer := workspace.NewAIPreparer(cfg.AIUrlService)
+	workspaceUC := workspace.NewUsecase(workspaceRepo, workspacePreparer)
+
 	server.RegisterRoutes(api, &server.RoutesHandler{
-		Search: search.NewHandler(searchUC),
-		Paper:  paper.NewHandler(*paperUC),
-		Tanya:  tanya.NewHandler(tanyaUC),
-		Peta:   peta.NewHandler(*petaUC),
-		Celah:  celah.NewHandler(celahUC),
+		Search:    search.NewHandler(searchUC),
+		Paper:     paper.NewHandler(*paperUC),
+		Tanya:     tanya.NewHandler(tanyaUC),
+		Peta:      peta.NewHandler(*petaUC),
+		Celah:     celah.NewHandler(celahUC),
+		Workspace: workspace.NewHandler(workspaceUC),
 	})
 
 	log.Println("Nusagraf API is ready")
