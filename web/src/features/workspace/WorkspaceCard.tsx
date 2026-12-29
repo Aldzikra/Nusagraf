@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchProgress, type Progress, type Workspace } from "./api";
+import { Link } from "react-router";
 
 const isDone = (progress?: Progress) =>
   progress?.status === "ready" || progress?.status === "failed";
@@ -50,6 +51,9 @@ const WorkspaceCard = ({ workspace }: { workspace: Workspace }) => {
             style={{ width: `${percent}%` }}
           />
         </div>
+      )}
+      {progress?.status === "ready" && (
+        <Link to={`/workspace/${workspace.id}`}>Lihat celah riset</Link>
       )}
     </li>
   );

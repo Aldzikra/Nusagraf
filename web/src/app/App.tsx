@@ -4,6 +4,7 @@ import Celah from "../features/celah/Celah";
 import PetaGraph from "../features/peta/PetaGraph";
 import Tanya from "../features/tanya/Tanya";
 import Workspaces from "../features/workspace/Workspaces";
+import WorkspacePage from "./WorkspacePage";
 
 const MENU = [
   { to: "/", label: "Cari" },
@@ -41,6 +42,7 @@ export const App = () => (
         <Route path="/tanya" element={<Tanya />} />
         <Route path="/celah" element={<Celah />} />
         <Route path="/workspace" element={<Workspaces />} />
+        <Route path="/workspace/:id" element={<WorkspacePage />} />
       </Routes>
     </main>
   </>
