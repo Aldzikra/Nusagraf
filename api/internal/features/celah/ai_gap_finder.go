@@ -48,3 +48,29 @@ func (f *AIGapFinder) FindGap(ctx context.Context, topic string) (GapResult, err
 		Analysis:   res.Analysis,
 	}, nil
 }
+
+func (f *AIGapFinder) GapReport(ctx context.Context, workspace_id string) (GapReport, error) {
+	endpoint := f.BaseUrl + "/celah/workspaces/" + url.PathEscape(workspace_id)
+
+	var res GapReportRes
+	if err := aiclient.GetJSON(ctx, f.Client, endpoint, &res); err != nil {
+		var statusErr *aiclient.StatusError
+		if errors.As(err, &statusErr) && statusErr.Code == http.StatusNotFound {
+			return GapReport{}, ErrReportNotReady
+		}
+
+		return GapReport{}, fmt.Errorf("find gap from ai-service: %w", err)
+	}
+
+	gaps := make([]RankedGap, 0, len(res.Gaps))
+	for _, g := range res.Gaps {
+		gaps = append(gaps, RankedGap(g))
+	}
+
+	insights := make([]GapInsight, 0, len(res.Insights))
+	for _, i := range res.Insights {
+		insights = append(insights, GapInsight(i))
+	}
+
+	return GapReport{Gaps: gaps, Insights: insights}, nil
+}

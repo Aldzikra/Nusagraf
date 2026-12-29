@@ -29,4 +29,6 @@ func RegisterRoutes(api *gin.RouterGroup, h *RoutesHandler) {
 	api.POST("/workspaces", h.Workspace.Create)
 	api.GET("/workspaces", h.Workspace.List)
 	api.GET("/workspaces/:id", h.Workspace.Progress)
+
+	api.GET("/workspaces/:id/celah", h.Celah.GapReport)
 }

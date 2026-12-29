@@ -23,3 +23,12 @@ func (u *Usecase) FindGap(ctx context.Context, topic string) (GapResult, error) 
 	// 2. return hasil dari u.finder
 	return u.finder.FindGap(ctx, topic)
 }
+
+func (u *Usecase) GapReport(ctx context.Context, workspace_id string) (GapReport, error) {
+	workspace := strings.TrimSpace(workspace_id)
+	if workspace_id == "" {
+		return GapReport{}, ErrReportNotReady
+	}
+
+	return u.finder.GapReport(ctx, workspace)
+}

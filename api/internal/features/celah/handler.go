@@ -36,3 +36,20 @@ func (h *Handler) FindGap(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"data": ToGapResponse(res)})
 }
+
+func (h *Handler) GapReport(c *gin.Context) {
+	workspace := c.Param("id")
+
+	res, err := h.uc.GapReport(c.Request.Context(), workspace)
+	if err != nil {
+		if errors.Is(err, ErrReportNotReady) {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "intenal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": ToReportResponse(res)})
+}
