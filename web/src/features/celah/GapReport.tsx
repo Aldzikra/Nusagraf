@@ -27,6 +27,9 @@ const GapReport = ({
       <p className="text-sm text-slate-500">Laporan celah belum tersedia</p>
     );
 
+  const topGaps = report.gaps.slice(0, 15);
+  const isSparse = topGaps.every((gap) => gap.both < 5);
+
   return (
     <div className="space-y-8">
       <section className="space-y-3">
@@ -59,6 +62,13 @@ const GapReport = ({
           Paper Indonesia dalam 3 tahun terakhir, diurutkan dari peluang
           terbesar
         </p>
+        {isSparse && (
+          <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            Paper Indonesia tentang topik ini masih sedikit, jadi urutannya
+            belum bisa diandalkan. Pakai daftar ini untuk mencari ide, bukan
+            sebagai peringkat.
+          </p>
+        )}
         <table className="w-full rounded-lg border border-slate-200 bg-white text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -68,7 +78,7 @@ const GapReport = ({
             </tr>
           </thead>
           <tbody>
-            {report.gaps.slice(0, 15).map((gap) => (
+            {report.topGaps.map((gap) => (
               <tr
                 key={gap.name}
                 className="border-b border-slate-100 last:border-0"
