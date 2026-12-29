@@ -3,12 +3,14 @@ import Cari from "../features/cari/Cari";
 import Celah from "../features/celah/Celah";
 import PetaGraph from "../features/peta/PetaGraph";
 import Tanya from "../features/tanya/Tanya";
+import Workspaces from "../features/workspace/Workspaces";
 
 const MENU = [
   { to: "/", label: "Cari" },
   { to: "/peta", label: "Peta" },
   { to: "/tanya", label: "Tanya" },
   { to: "/celah", label: "Celah" },
+  { to: "/workspace", label: "Workspace" },
 ];
 
 export const App = () => (
@@ -38,7 +40,7 @@ export const App = () => (
         <Route path="/peta" element={<PetaGraph />} />
         <Route path="/tanya" element={<Tanya />} />
         <Route path="/celah" element={<Celah />} />
-        {/* giliranmu: tiga lagi */}
+        <Route path="/workspace" element={<Workspaces />} />
       </Routes>
     </main>
   </>
