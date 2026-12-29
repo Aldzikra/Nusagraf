@@ -22,7 +22,7 @@ func (h *Handler) Ask(c *gin.Context) {
 		return
 	}
 
-	res, err := h.uc.Ask(c.Request.Context(), req.Question)
+	res, err := h.uc.Ask(c.Request.Context(), req.Question, req.WorkspaceID)
 	if err != nil {
 		if errors.Is(err, ErrInvalidQuestion) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

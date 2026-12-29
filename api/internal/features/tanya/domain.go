@@ -24,5 +24,5 @@ type Answer struct {
 }
 
 type Answerer interface {
-	Ask(ctx context.Context, question string) (*Answer, error)
+	Ask(ctx context.Context, question string, workspace_id string) (*Answer, error)
 }

@@ -28,8 +28,8 @@ type aiAnswer struct {
 	Sources []SourceResponse `json:"sources"`
 }
 
-func (a *AIAnswerer) Ask(ctx context.Context, question string) (*Answer, error) {
-	body := AskQuestion{Question: question}
+func (a *AIAnswerer) Ask(ctx context.Context, question string, workspace_id string) (*Answer, error) {
+	body := AskQuestion{Question: question, WorkspaceID: workspace_id}
 
 	var res aiAnswer
 	if err := aiclient.PostJSON(ctx, a.Client, a.BaseUrl+"/tanya", nil, body, &res); err != nil {

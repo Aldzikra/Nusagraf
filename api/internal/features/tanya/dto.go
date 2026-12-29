@@ -1,7 +1,8 @@
 package tanya
 
 type AskQuestion struct {
-	Question string `json:"question" binding:"required"`
+	Question    string `json:"question" binding:"required"`
+	WorkspaceID string `json:"workspace_id,omitempty"`
 }
 
 type SourceResponse struct {
