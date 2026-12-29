@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { createWorkspace, fetchWorkspaces } from "./api";
+import WorkspaceCard from "./WorkspaceCard";
 
 const Workspaces = () => {
   const [topic, setTopic] = useState("");
@@ -62,18 +63,7 @@ const Workspaces = () => {
 
       <ul className="space-y-2">
         {workspaces?.map((ws) => (
-          <li
-            key={ws.id}
-            className="rounded-lg border border-slate-200 bg-white p-4"
-          >
-            <p className="font-semibold capitalize">{ws.topic}</p>
-            <p className="text-xs text-slate-500">
-              Dibuat{" "}
-              {new Date(ws.created_at).toLocaleString("id-ID", {
-                dateStyle: "long",
-              })}
-            </p>
-          </li>
+          <WorkspaceCard key={ws.id} workspace={ws} />
         ))}
       </ul>
     </div>
