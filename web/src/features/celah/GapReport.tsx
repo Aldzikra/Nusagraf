@@ -78,7 +78,7 @@ const GapReport = ({
             </tr>
           </thead>
           <tbody>
-            {report.topGaps.map((gap) => (
+            {topGaps.map((gap) => (
               <tr
                 key={gap.name}
                 className="border-b border-slate-100 last:border-0"
