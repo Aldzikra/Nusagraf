@@ -20,13 +20,13 @@ class TanyaService:
         self._reader = reader
         self._llm = llm
 
-    def ask(self, question: str) -> Answer:
+    def ask(self, question: str, workspace_id: str | None = None) -> Answer:
         question = question.strip()
         if not question:
             raise EmptyQuestionError()
 
-        by_topic = self._reader.find_by_topic(question, MAX_SOURCES)
-        by_text = self._reader.find_relevant(question, MAX_SOURCES)
+        by_topic = self._reader.find_by_topic(question, MAX_SOURCES, workspace_id)
+        by_text = self._reader.find_relevant(question, MAX_SOURCES, workspace_id)
         sources = _merge(first=by_topic, second=by_text)
         if not sources:
             raise NoSourceError()

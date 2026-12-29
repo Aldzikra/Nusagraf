@@ -1,3 +1,5 @@
+import { postJSON } from "../../shared/api";
+
 export interface TanyaSource {
   id: string;
   title: string;
@@ -14,6 +16,9 @@ export interface TanyaData {
 interface TanyaResponse {
   data: TanyaData;
 }
+
+export const askWorkspace = (question: string, workspaceId: string) =>
+  postJSON<TanyaData>("/tanya", { question, workspace_id: workspaceId });
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 

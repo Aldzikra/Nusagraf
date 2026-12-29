@@ -15,7 +15,7 @@ router = APIRouter(prefix="/tanya", tags=["tanya"])
 @router.post("", response_model=AnswerResponse)
 def ask(body: AskRequest, service: TanyaService = Depends(get_tanya_service)) -> Answer:
     try:
-        return service.ask(body.question)
+        return service.ask(body.question, body.workspace_id)
     except EmptyQuestionError:
         raise HTTPException(status_code=400, detail="Pertanyaan tidak boleh kosong")
     except NoSourceError:

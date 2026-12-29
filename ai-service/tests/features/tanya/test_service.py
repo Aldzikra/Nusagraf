@@ -14,11 +14,14 @@ class FakeReader:
     def __init__(self, sources: list[Source], by_topic: list[Source]) -> None:
         self._sources = sources
         self._by_topic = by_topic
+        self.workspaces: list[str | None] = []
 
-    def find_relevant(self, query: str, limit: int) -> list[Source]:
+    def find_relevant(self, query: str, limit: int, workspace_id: str | None = None) -> list[Source]:
+        self.workspaces.append(workspace_id)
         return self._sources
-    
-    def find_by_topic(self, query: str, limit: int) -> list[Source]:
+
+    def find_by_topic(self, query: str, limit: int, workspace_id: str | None = None) -> list[Source]:
+        self.workspaces.append(workspace_id)
         return self._by_topic
 
 class FakeLLM:
@@ -58,3 +61,10 @@ def test_ask_merges_sources_without_duplicates():
     result = service.ask("apa penyebab stunting?")
 
     assert result.sources == (other, SOURCE)
+    
+def test_ask_searches_only_inside_workspace():
+    reader = FakeReader([SOURCE], [])
+
+    TanyaService(reader=reader, llm=FakeLLM()).ask("apa penyebab stunting?", "ws-1")
+
+    assert reader.workspaces == ["ws-1", "ws-1"]

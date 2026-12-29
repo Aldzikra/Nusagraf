@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import { fetchWorkspaces } from "../features/workspace/api";
 import GapReport from "../features/celah/GapReport";
+import AskBox from "../features/tanya/AskBox";
 
 const WorkspacePage = () => {
   const { id = "" } = useParams();
@@ -21,6 +22,7 @@ const WorkspacePage = () => {
         Kembali ke daftar
       </Link>
       <h1 className="text-2xl font-bold capitalized">{topic}</h1>
+      <AskBox workspaceId={id} topic={topic} />
       <GapReport workspaceId={id} topic={topic} />
     </div>
   );

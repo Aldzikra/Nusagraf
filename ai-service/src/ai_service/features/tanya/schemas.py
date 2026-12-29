@@ -2,6 +2,7 @@ from pydantic import BaseModel
 
 class AskRequest(BaseModel):
     question: str
+    workspace_id: str | None = None
 
 class SourceResponse(BaseModel):
     id: str
