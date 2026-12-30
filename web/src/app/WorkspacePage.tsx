@@ -4,6 +4,8 @@ import GapReport from "../features/celah/GapReport";
 import PetaGraph from "../features/peta/PetaGraph";
 import AskBox from "../features/tanya/AskBox";
 import { fetchWorkspaces } from "../features/workspace/api";
+import { useProgress } from "../features/workspace/useProgress";
+import ProgressInfo from "../features/workspace/ProgressInfo";
 
 const TABS = [
   { path: "", label: "Celah riset" },
@@ -26,6 +28,8 @@ const WorkspacePage = () => {
   });
   const topic =
     workspaces?.find((workspace) => workspace.id === id)?.topic ?? "";
+
+  const { data: progress } = useProgress(id);
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-6 py-10">
@@ -50,14 +54,22 @@ const WorkspacePage = () => {
         </nav>
       </header>
 
-      <Routes key={id}>
-        <Route index element={<GapReport workspaceId={id} topic={topic} />} />
-        <Route
-          path="tanya"
-          element={<AskBox topic={topic} workspaceId={id} />}
-        />
-        <Route path="peta" element={<PetaGraph workspaceId={id} />} />
-      </Routes>
+      {progress && progress.status !== "ready" && (
+        <div className="rounded-lg border border-slate-200 bg-white p-5">
+          <ProgressInfo progress={progress} />
+        </div>
+      )}
+
+      {progress?.status === "ready" && (
+        <Routes key={id}>
+          <Route index element={<GapReport workspaceId={id} topic={topic} />} />
+          <Route
+            path="tanya"
+            element={<AskBox topic={topic} workspaceId={id} />}
+          />
+          <Route path="peta" element={<PetaGraph workspaceId={id} />} />
+        </Routes>
+      )}
     </div>
   );
 };
