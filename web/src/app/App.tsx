@@ -9,10 +9,7 @@ export const App = () => (
     <main className="min-w-0 flex-1">
       <Routes>
         <Route path="/" element={<Workspaces />} />
-        <Route
-          path="/workspace/:id"
-          element={<WorkspacePage key={location.pathname} />}
-        />
+        <Route path="/workspace/:id/*" element={<WorkspacePage />} />
       </Routes>
     </main>
   </div>
