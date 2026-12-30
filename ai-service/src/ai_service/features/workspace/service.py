@@ -52,3 +52,8 @@ class WorkspaceService:
             raise WorkspaceNotFoundError()
         
         return progress
+    
+    def recover(self) -> None:
+        total = self._store.fail_unfinished()
+        if total:
+            logger.warning("marked %d interrupted workspaces as failed", total)

@@ -15,6 +15,10 @@ class FakeStore:
 
     def get_progress(self, workspace_id: str) -> WorkspaceProgress | None:
         return None
+    
+    def fail_unfinished(self) -> int:
+        self.statuses.append("failed")
+        return 1
 
 
 class FakeTerms:
@@ -96,3 +100,10 @@ def test_prepare_raises_when_topic_empty():
 def test_progress_raises_when_workspace_not_found():
     with pytest.raises(WorkspaceNotFoundError):
         WorkspaceService(FakeStore(), FakeTerms(), FakeIngestor(), FakeExtractor(), FakeReporter()).progress("ws-1")
+        
+def test_recover_fails_interrupted_workspaces():
+    store = FakeStore()
+
+    WorkspaceService(store, FakeTerms(), FakeIngestor(), FakeExtractor(), FakeReporter()).recover()
+
+    assert store.statuses == ["failed"]
