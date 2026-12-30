@@ -25,5 +25,5 @@ type Graph struct {
 }
 
 type Repository interface {
-	GetGraph(ctx context.Context, limit int) (*Graph, error)
+	GetGraph(ctx context.Context, workspace_id string) (*Graph, error)
 }

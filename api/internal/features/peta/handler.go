@@ -3,7 +3,6 @@ package peta
 import (
 	"errors"
 	"net/http"
-	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -17,18 +16,9 @@ func NewHandler(uc Usecase) *Handler {
 }
 
 func (h *Handler) GetGraph(c *gin.Context) {
-	limit := 0
-	if raw := c.Query("limit"); raw != "" {
-		parsed, err := strconv.Atoi(raw)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid limit"})
-			return
-		}
+	workspace_id := c.Param("id")
 
-		limit = parsed
-	}
-
-	graph, err := h.uc.GetGraph(c.Request.Context(), limit)
+	graph, err := h.uc.GetGraph(c.Request.Context(), workspace_id)
 	if err != nil {
 		if errors.Is(err, ErrEmptyGraph) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "graph not found"})
