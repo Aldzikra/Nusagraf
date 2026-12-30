@@ -13,6 +13,12 @@ WITH w, p, EXISTS { MATCH (p)-[:DISCUSSES]->(:Topic) } AS done
 RETURN w.status AS status, count(p) AS papers, count(CASE WHEN done THEN 1 END) AS extracted
 """
 
+FAIL_UNFINISHED = """
+MATCH (w:Workspace)
+WHERE w.status IN ["preparing", "analyzing"]
+SET w.status = "failed"
+RETURN count(w) AS total
+"""
 
 class Neo4jWorkspaceStore:
     def __init__(self, client: Neo4jClient) -> None:
@@ -31,3 +37,7 @@ class Neo4jWorkspaceStore:
             papers=row["papers"],
             extracted=row["extracted"],
         )
+    
+    def fail_unfinished(self) -> int:
+            rows = self._client.query(FAIL_UNFINISHED)
+            return rows[0]["total"]

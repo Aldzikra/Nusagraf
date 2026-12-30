@@ -1,7 +1,10 @@
+import logging
 import time
 from datetime import date
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 
 class OpenAlexError(Exception): ...
@@ -10,8 +13,7 @@ class OpenAlexError(Exception): ...
 class OpenAlexCounter:
     def __init__(self, api_key: str, base_url: str = "https://api.openalex.org", timeout: float = 60.0) -> None:
         self._api = api_key
-        self._baseUrl = base_url
-        self._timeout = timeout
+        self._client = httpx.Client(base_url=base_url, timeout=timeout)
 
     def count(self, query: str, since: date | None = None) -> int:
         filters = ["institutions.country_code:id"]
@@ -31,9 +33,12 @@ class OpenAlexCounter:
         return res.json()["meta"]["count"]
 
     def _get(self, params: dict[str, str | int]) -> httpx.Response:
-        for wait in (1, 2, 4, 8):
-            res = httpx.get(f"{self._baseUrl}/works", timeout=self._timeout, params=params)
-            if res.status_code != 429:
-                return res
+        for wait in (1, 2, 4, 8, 16):
+            try:
+                res = self._client.get("/works", params=params)
+                if res.status_code != 429:
+                    return res
+            except httpx.TransportError as error:
+                logger.warning("openalex connection failed: %s", type(error).__name__)
             time.sleep(wait)
-        return res
+        raise OpenAlexError("openalex unreachable or rate limited")

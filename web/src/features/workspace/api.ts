@@ -19,3 +19,6 @@ export const fetchProgress = (id: string) =>
 
 export const createWorkspace = (topic: string) =>
   postJSON<Workspace>("/workspaces", { topic });
+
+export const retryWorkspace = (id: string) =>
+  postJSON<unknown>(`/workspaces/${id}/retry`, {});

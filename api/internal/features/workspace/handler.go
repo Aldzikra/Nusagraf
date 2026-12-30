@@ -74,3 +74,20 @@ func (h *Handler) Progress(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"data": ProgressRes(res)})
 }
+
+func (h *Handler) Retry(c *gin.Context) {
+	id := c.Param("id")
+
+	if err := h.uc.Retry(c.Request.Context(), id); err != nil {
+		if errors.Is(err, ErrWorkspaceNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+
+		log.Printf("workspace: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusAccepted, gin.H{"data": gin.H{"status": "preparing"}})
+}

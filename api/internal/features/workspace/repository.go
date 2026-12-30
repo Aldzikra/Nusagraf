@@ -2,8 +2,10 @@ package workspace
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -73,4 +75,20 @@ func (r *PostgresRepository) List(ctx context.Context) ([]Workspace, error) {
 		workspace = append(workspace, w)
 	}
 	return workspace, rows.Err()
+}
+
+func (r *PostgresRepository) FindByID(ctx context.Context, workspace_id string) (Workspace, error) {
+	const q = `
+		SELECT id::text, topic, created_at
+		FROM workspaces
+		WHERE id::text = $1
+	`
+
+	var workspace Workspace
+	err := r.pool.QueryRow(ctx, q, workspace_id).Scan(&workspace.ID, &workspace.Topic, &workspace.CreatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Workspace{}, ErrWorkspaceNotFound
+	}
+
+	return workspace, err
 }

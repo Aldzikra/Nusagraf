@@ -27,6 +27,7 @@ type Repository interface {
 	Create(ctx context.Context, topic string) (Workspace, error)
 	Delete(ctx context.Context, id string) error
 	List(ctx context.Context) ([]Workspace, error)
+	FindByID(ctx context.Context, workspace_id string) (Workspace, error)
 }
 
 type Preparer interface {
