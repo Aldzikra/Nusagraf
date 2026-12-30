@@ -1,16 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import ForceGraph, {
-  type ForceGraphMethods,
-  type NodeObject,
-} from "react-force-graph-2d";
+import ForceGraph, { type ForceGraphMethods } from "react-force-graph-2d";
 import { fetchPeta } from "./api";
 
 const HEIGHT = 500;
 const PADDING = 50;
-const EDGE = 24;
 
-// menahan pusat kamera supaya tidak keluar dari area
+// menahan pusat kamera supaya tidak keluar dari graf
 const keepInside = (
   center: number,
   [low, high]: [number, number],
@@ -24,9 +20,7 @@ const keepInside = (
 const PetaGraph = ({ workspaceId }: { workspaceId: string }) => {
   const box = useRef<HTMLDivElement>(null);
   const camera = useRef<ForceGraphMethods | undefined>(undefined);
-  const area = useRef<{ x: [number, number]; y: [number, number] } | null>(
-    null,
-  );
+  const fitted = useRef(false);
   const [width, setWidth] = useState(0);
   const [minZoom, setMinZoom] = useState(0.1);
 
@@ -51,63 +45,35 @@ const PetaGraph = ({ workspaceId }: { workspaceId: string }) => {
     return () => element.removeEventListener("wheel", stopScroll);
   }, [graph]);
 
-  // sekali saja, setelah posisi node tenang: paskan graf di tengah dan catat areanya
+  // sekali saja, setelah posisi node tenang: paskan seluruh graf di tengah
   const fitOnce = () => {
     const bounds = camera.current?.getGraphBbox();
-    if (!camera.current || !bounds || area.current) return;
+    if (!camera.current || !bounds || fitted.current) return;
+    fitted.current = true;
 
     const zoom = Math.min(
       (width - 2 * PADDING) / (bounds.x[1] - bounds.x[0]),
       (HEIGHT - 2 * PADDING) / (bounds.y[1] - bounds.y[0]),
     );
-    const centerX = (bounds.x[0] + bounds.x[1]) / 2;
-    const centerY = (bounds.y[0] + bounds.y[1]) / 2;
-    const halfX = width / 2 / zoom;
-    const halfY = HEIGHT / 2 / zoom;
-    area.current = {
-      x: [centerX - halfX, centerX + halfX],
-      y: [centerY - halfY, centerY + halfY],
-    };
-    camera.current.centerAt(centerX, centerY);
+    camera.current.centerAt(
+      (bounds.x[0] + bounds.x[1]) / 2,
+      (bounds.y[0] + bounds.y[1]) / 2,
+    );
     camera.current.zoom(zoom);
     setMinZoom(zoom);
   };
 
-  // setiap selesai menggeser atau zoom: kembalikan kalau keluar dari area
+  // setiap selesai menggeser atau zoom: kembalikan kalau keluar dari graf
   const stayInside = () => {
-    if (!camera.current || !area.current) return;
+    const bounds = camera.current?.getGraphBbox();
+    if (!camera.current || !bounds || !fitted.current) return;
 
     const zoom = camera.current.zoom();
     const { x, y } = camera.current.centerAt();
-    const nextX = keepInside(x, area.current.x, width / 2 / zoom);
-    const nextY = keepInside(y, area.current.y, HEIGHT / 2 / zoom);
+    const nextX = keepInside(x, bounds.x, (width / 2 - PADDING) / zoom);
+    const nextY = keepInside(y, bounds.y, (HEIGHT / 2 - PADDING) / zoom);
     if (Math.abs(nextX - x) > 1 || Math.abs(nextY - y) > 1) {
       camera.current.centerAt(nextX, nextY);
-    }
-  };
-
-  // selama node ditarik: tahan di dalam kotak yang terlihat, lalu biarkan diam di sana
-  const holdNode = (node: NodeObject) => {
-    if (!camera.current) return;
-    const topLeft = camera.current.screen2GraphCoords(EDGE, EDGE);
-    const bottomRight = camera.current.screen2GraphCoords(
-      width - EDGE,
-      HEIGHT - EDGE,
-    );
-    node.x = Math.min(Math.max(node.x ?? 0, topLeft.x), bottomRight.x);
-    node.y = Math.min(Math.max(node.y ?? 0, topLeft.y), bottomRight.y);
-    node.fx = node.x;
-    node.fy = node.y;
-  };
-
-  // tetangga yang ikut terdorong juga ditahan di dalam area
-  const holdNeighbors = () => {
-    if (!area.current) return;
-    const { x, y } = area.current;
-    const edge = EDGE / minZoom;
-    for (const node of (graph?.nodes ?? []) as NodeObject[]) {
-      node.x = Math.min(Math.max(node.x ?? 0, x[0] + edge), x[1] - edge);
-      node.y = Math.min(Math.max(node.y ?? 0, y[0] + edge), y[1] - edge);
     }
   };
 
@@ -141,11 +107,12 @@ const PetaGraph = ({ workspaceId }: { workspaceId: string }) => {
             maxZoom={6}
             warmupTicks={100}
             cooldownTicks={100}
-            onEngineTick={holdNeighbors}
             onEngineStop={fitOnce}
             onZoomEnd={stayInside}
-            onNodeDrag={holdNode}
-            onNodeDragEnd={holdNode}
+            onNodeDragEnd={(node) => {
+              node.fx = node.x;
+              node.fy = node.y;
+            }}
             nodeLabel="label"
             nodeVal={(node) => (node.type === "Topic" ? 4 : 1)}
             nodeColor={(node) =>
