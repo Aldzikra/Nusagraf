@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { fetchWorkspaces } from "../features/workspace/api";
 import GapReport from "../features/celah/GapReport";
 import AskBox from "../features/tanya/AskBox";
+import PetaGraph from "../features/peta/PetaGraph";
 
 const WorkspacePage = () => {
   const { id = "" } = useParams();
@@ -23,6 +24,7 @@ const WorkspacePage = () => {
       </Link>
       <h1 className="text-2xl font-bold capitalized">{topic}</h1>
       <AskBox workspaceId={id} topic={topic} />
+      <PetaGraph workspaceId={id} />
       <GapReport workspaceId={id} topic={topic} />
     </div>
   );

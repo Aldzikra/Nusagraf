@@ -15,18 +15,23 @@ func NewNeo4jRepository(d neo4j.DriverWithContext) *Neo4jRepository {
 	return &Neo4jRepository{driver: d}
 }
 
-func (r *Neo4jRepository) GetGraph(ctx context.Context, limit int) (*Graph, error) {
+func (r *Neo4jRepository) GetGraph(ctx context.Context, workspace_id string) (*Graph, error) {
 	session := r.driver.NewSession(ctx, neo4j.SessionConfig{AccessMode: neo4j.AccessModeRead})
 	defer session.Close(ctx)
 
 	result, err := session.ExecuteRead(ctx, func(tx neo4j.ManagedTransaction) (any, error) {
 		query := `
-			MATCH (n)-[r]->(m)
-			RETURN n, r, m
-			LIMIT $limit	
+			MATCH (:Workspace {id: $workspaceId})-[:CONTAINS]->(p:Paper)-[:DISCUSSES]->(t:Topic)
+			WITH t, collect(p) AS papers, count(p) AS total
+			WHERE total >= 2 AND total <= 50
+			ORDER BY total DESC, t.name
+			LIMIT 25
+			UNWIND papers AS n
+			MATCH (n)-[r:DISCUSSES]->(t)
+			RETURN n, r, t AS m
 		`
 
-		res, err := tx.Run(ctx, query, map[string]any{"limit": limit})
+		res, err := tx.Run(ctx, query, map[string]any{"workspaceId": workspace_id})
 		if err != nil {
 			return nil, err
 		}

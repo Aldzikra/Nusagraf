@@ -13,19 +13,9 @@ func NewUseCase(repo Repository) *Usecase {
 	return &Usecase{repo: repo}
 }
 
-const DefaultLimit = 50
-const MaxLimit = 200
+func (u *Usecase) GetGraph(ctx context.Context, workspace_id string) (*Graph, error) {
 
-func (u *Usecase) GetGraph(ctx context.Context, limit int) (*Graph, error) {
-	if limit <= 0 {
-		limit = DefaultLimit
-	}
-
-	if limit > MaxLimit {
-		limit = MaxLimit
-	}
-
-	graph, err := u.repo.GetGraph(ctx, limit)
+	graph, err := u.repo.GetGraph(ctx, workspace_id)
 	if err != nil {
 		return nil, fmt.Errorf("get graph: %w", err)
 	}

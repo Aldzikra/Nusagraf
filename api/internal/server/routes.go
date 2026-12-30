@@ -23,7 +23,6 @@ func RegisterRoutes(api *gin.RouterGroup, h *RoutesHandler) {
 	api.GET("/search", h.Search.Search)
 	api.GET("/papers/:id", h.Paper.FindByID)
 	api.POST("/tanya", h.Tanya.Ask)
-	api.GET("/peta", h.Peta.GetGraph)
 	api.GET("/celah", h.Celah.FindGap)
 
 	api.POST("/workspaces", h.Workspace.Create)
@@ -31,4 +30,5 @@ func RegisterRoutes(api *gin.RouterGroup, h *RoutesHandler) {
 	api.GET("/workspaces/:id", h.Workspace.Progress)
 
 	api.GET("/workspaces/:id/celah", h.Celah.GapReport)
+	api.GET("/workspaces/:id/peta", h.Peta.GetGraph)
 }
