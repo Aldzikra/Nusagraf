@@ -41,3 +41,16 @@ func (u *Usecase) List(ctx context.Context) ([]Workspace, error) {
 func (u *Usecase) Progress(ctx context.Context, id string) (Progress, error) {
 	return u.preparer.Progress(ctx, id)
 }
+
+func (u *Usecase) Retry(ctx context.Context, id string) error {
+	workspace, err := u.repo.FindByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	if err := u.preparer.Start(ctx, id, workspace.Topic); err != nil {
+		return fmt.Errorf("failed to retry workspace: %w", err)
+	}
+
+	return nil
+}
