@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchGapReport } from "./api";
+import type { ReactNode } from "react";
 
 const angka = (n: number) => n.toLocaleString("id-ID");
 
 const GapReport = ({
   workspaceId,
   topic,
+  retry,
 }: {
   workspaceId: string;
   topic: string;
+  retry: ReactNode;
 }) => {
   const {
     data: report,
@@ -24,7 +27,13 @@ const GapReport = ({
     return <p className="text-sm text-slate-500">Memuat laporan...</p>;
   if (error)
     return (
-      <p className="text-sm text-slate-500">Laporan celah belum tersedia</p>
+      <div className="space-y-4">
+        <p className="text-sm text-slate-500">
+          Laporan celah belum berhasil dihitung. Tanya dan Peta topik tetap bisa
+          dipakai.
+        </p>
+        {retry}
+      </div>
     );
 
   const topGaps = report.gaps.slice(0, 15);

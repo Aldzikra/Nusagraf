@@ -6,6 +6,7 @@ import AskBox from "../features/tanya/AskBox";
 import { fetchWorkspaces } from "../features/workspace/api";
 import { useProgress } from "../features/workspace/useProgress";
 import ProgressInfo from "../features/workspace/ProgressInfo";
+import RetryButton from "../features/workspace/RetryButton";
 
 const TABS = [
   { path: "", label: "Celah riset" },
@@ -55,14 +56,24 @@ const WorkspacePage = () => {
       </header>
 
       {progress && progress.status !== "ready" && (
-        <div className="rounded-lg border border-slate-200 bg-white p-5">
+        <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
           <ProgressInfo progress={progress} />
+          {progress.status === "failed" && <RetryButton workspaceId={id} />}
         </div>
       )}
 
       {progress?.status === "ready" && (
         <Routes key={id}>
-          <Route index element={<GapReport workspaceId={id} topic={topic} />} />
+          <Route
+            index
+            element={
+              <GapReport
+                workspaceId={id}
+                topic={topic}
+                retry={<RetryButton workspaceId={id} />}
+              />
+            }
+          />
           <Route
             path="tanya"
             element={<AskBox topic={topic} workspaceId={id} />}
