@@ -3,7 +3,8 @@ package auth
 import (
 	"context"
 	"time"
-	"uuid"
+
+	"github.com/google/uuid"
 )
 
 type User struct {
@@ -16,10 +17,7 @@ type User struct {
 }
 
 type Repository interface {
-	Register(ctx context.Context, name, pass, email string) (User, error)
-	Login(ctx context.Context, email, pass string) (User, error)
-	Update(ctx context.Context, id string) (User, error)
-	Delete(ctx context.Context, id string) error
-	GetAllUsers(ctx context.Context) ([]User, error)
-	GetUserByID(ctx context.Context, id string) (User, error)
+	Create(ctx context.Context, user User) (User, error)
+	FindByEmail(ctx context.Context, email string) (User, error)
+	FindByID(ctx context.Context, id string) (User, error)
 }
