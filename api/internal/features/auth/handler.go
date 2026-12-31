@@ -6,7 +6,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgconn"
-	"golang.org/x/crypto/bcrypt"
 )
 
 type Handler struct {
@@ -24,24 +23,13 @@ func (h *Handler) Create(c *gin.Context) {
 		return
 	}
 
-	if len(req.Password) < 8 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "password must be at least 8 characters long"})
-		return
-	}
-
-	hashed, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
 	user := User{
 		Name:         req.Name,
 		Email:        req.Email,
-		PasswordHash: string(hashed),
+		PasswordHash: req.Password,
 	}
 
-	res, err := h.uc.Create(c.Request.Context(), user)
+	res, err := h.uc.repo.Create(c.Request.Context(), user)
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
