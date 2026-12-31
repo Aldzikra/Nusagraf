@@ -1,6 +1,7 @@
 package server
 
 import (
+	"github.com/aldzikra/nusagraf/internal/features/auth"
 	"github.com/aldzikra/nusagraf/internal/features/celah"
 	"github.com/aldzikra/nusagraf/internal/features/paper"
 	"github.com/aldzikra/nusagraf/internal/features/peta"
@@ -11,6 +12,7 @@ import (
 )
 
 type RoutesHandler struct {
+	Auth      *auth.Handler
 	Search    *search.Handler
 	Paper     *paper.Handler
 	Tanya     *tanya.Handler
@@ -20,6 +22,8 @@ type RoutesHandler struct {
 }
 
 func RegisterRoutes(api *gin.RouterGroup, h *RoutesHandler) {
+	api.POST("/auth/register", h.Auth.Create)
+
 	api.GET("/search", h.Search.Search)
 	api.GET("/papers/:id", h.Paper.FindByID)
 	api.POST("/tanya", h.Tanya.Ask)

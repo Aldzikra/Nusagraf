@@ -30,12 +30,39 @@ func (r *PostgresRepository) Create(ctx context.Context, user User) (User, error
 		&user.UpdatedAt,
 	)
 	if err != nil {
-		return User{}, err
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return User{}, nil
+		}
+
+		return User{}, ErrEmailTaken
 	}
 
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return User{}, nil
+	return user, nil
+}
+
+func (r *PostgresRepository) FindByEmail(ctx context.Context, email string) (User, error) {
+	const q = `
+		SELECT id, email, created_at, updated_at
+		FROM users
+		WHERE email = $1
+	`
+
+	var user User
+
+	var err error = r.pool.QueryRow(ctx, q, email).Scan(
+		&user.ID,
+		&user.Name,
+		&user.CreatedAt,
+		&user.UpdatedAt,
+	)
+	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return User{}, nil
+		}
+
+		return User{}, ErrEmailTaken
 	}
 
 	return user, nil
