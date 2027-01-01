@@ -23,6 +23,9 @@ type RoutesHandler struct {
 
 func RegisterRoutes(api *gin.RouterGroup, h *RoutesHandler) {
 	api.POST("/auth/register", h.Auth.Create)
+	api.POST("/auth/login", h.Auth.Login)
+	api.GET("/users/:id", h.Auth.FindByID)
+	api.GET("/users/email/", h.Auth.FindByEmail)
 
 	api.GET("/search", h.Search.Search)
 	api.GET("/papers/:id", h.Paper.FindByID)

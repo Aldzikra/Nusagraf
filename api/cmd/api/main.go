@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/aldzikra/nusagraf/internal/features/auth"
 	"github.com/aldzikra/nusagraf/internal/features/celah"
 	"github.com/aldzikra/nusagraf/internal/features/paper"
 	"github.com/aldzikra/nusagraf/internal/features/peta"
@@ -50,6 +51,10 @@ func main() {
 		ctx.JSON(http.StatusOK, gin.H{"message": "ok"})
 	})
 
+	// -- Auth Wiring -- //
+	authRepo := auth.NewPostgresRepository(pool)
+	authUC := auth.NewUsecase(authRepo, []byte(cfg.JwtSecret))
+
 	// -- Search Wiring -- //
 	searchRepo := search.NewNeo4jRepository(driver)
 	searchUC := search.NewUsecase(searchRepo)
@@ -76,6 +81,7 @@ func main() {
 	workspaceUC := workspace.NewUsecase(workspaceRepo, workspacePreparer)
 
 	server.RegisterRoutes(api, &server.RoutesHandler{
+		Auth:      auth.NewHandler(*authUC),
 		Search:    search.NewHandler(searchUC),
 		Paper:     paper.NewHandler(*paperUC),
 		Tanya:     tanya.NewHandler(tanyaUC),

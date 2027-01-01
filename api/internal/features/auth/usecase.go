@@ -14,11 +14,11 @@ type Usecase struct {
 	secret []byte
 }
 
-func NewUsecase(r *PostgresRepository) *Usecase {
-	return &Usecase{repo: *r}
+func NewUsecase(r *PostgresRepository, s []byte) *Usecase {
+	return &Usecase{repo: *r, secret: s}
 }
 
-func (u *Usecase) Register(ctx context.Context, name, email, password string) (User, error) {
+func (u *Usecase) Create(ctx context.Context, name, email, password string) (User, error) {
 	// 1. hash password dengan bcrypt
 	hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -58,6 +58,14 @@ func (u *Usecase) Login(ctx context.Context, email, password string) (User, stri
 	}
 
 	return res, token, nil
+}
+
+func (u *Usecase) FindByEmail(ctx context.Context, email string) (User, error) {
+	return u.repo.FindByEmail(ctx, email)
+}
+
+func (u *Usecase) FindByID(ctx context.Context, id string) (User, error) {
+	return u.repo.FindByID(ctx, id)
 }
 
 func (u *Usecase) NewAccessToken(user_id string) (string, error) {
