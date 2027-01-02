@@ -9,3 +9,7 @@
 __pycache__/
 *.pyc
 .koala.*
+
+# Added by koala security_check
+*.pem
+*.key
