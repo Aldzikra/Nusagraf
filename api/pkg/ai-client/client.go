@@ -13,7 +13,7 @@ type StatusError struct {
 }
 
 func (e *StatusError) Error() string {
-	return fmt.Sprintf("ai api status %d: ", e.Code)
+	return fmt.Sprintf("ai api status %d", e.Code)
 }
 
 func send(client *http.Client, req *http.Request, out any) error {

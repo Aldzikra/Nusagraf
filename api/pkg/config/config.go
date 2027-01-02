@@ -17,7 +17,7 @@ type Config struct {
 func Load() (*Config, error) {
 	var err error = godotenv.Load()
 	if err != nil {
-		log.Println("Warning: .emv not found, using environment variables...")
+		log.Println("Warning: .env not found, using environment variables...")
 	}
 
 	var config *Config = &Config{

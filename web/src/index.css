@@ -16,3 +16,24 @@
 body {
   @apply bg-slate-50 text-slate-900;
 }
+
+/* Gambar fitur landing page naik saat kartunya masuk layar. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    article:has(> .landing-rise) {
+      view-timeline: --landing-card;
+    }
+    .landing-rise {
+      transform-origin: 50% 100%;
+      animation: landing-rise ease-in-out both;
+      animation-timeline: --landing-card;
+      animation-range: cover 0% cover 70vh;
+    }
+  }
+}
+
+@keyframes landing-rise {
+  from {
+    transform: translateY(70px) scale(0.93);
+  }
+}
