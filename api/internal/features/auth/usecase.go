@@ -10,12 +10,12 @@ import (
 )
 
 type Usecase struct {
-	repo   PostgresRepository
+	repo   Repository
 	secret []byte
 }
 
-func NewUsecase(r *PostgresRepository, s []byte) *Usecase {
-	return &Usecase{repo: *r, secret: s}
+func NewUsecase(r Repository, s []byte) *Usecase {
+	return &Usecase{repo: r, secret: s}
 }
 
 func (u *Usecase) Create(ctx context.Context, name, email, password string) (User, error) {

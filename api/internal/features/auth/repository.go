@@ -55,15 +55,16 @@ func (r *PostgresRepository) FindByEmail(ctx context.Context, email string) (Use
 		&user.ID,
 		&user.Name,
 		&user.Email,
+		&user.PasswordHash,
 		&user.CreatedAt,
 		&user.UpdatedAt,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return User{}, ErrEmailTaken
+			return User{}, ErrUserNotFound
 		}
 
-		return User{}, ErrUserNotFound
+		return User{}, err
 	}
 
 	return user, nil
@@ -85,6 +86,10 @@ func (r *PostgresRepository) FindByID(ctx context.Context, id string) (User, err
 		&user.UpdatedAt,
 	)
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return User{}, ErrUserNotFound
+		}
+
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) {
 			return User{}, ErrUserNotFound
