@@ -1,16 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, NavLink } from "react-router";
 import { fetchWorkspaces } from "../features/workspace/api";
-
-const Logo = () => (
-  <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
-    <path d="M6 22V6L22 22V6" fill="none" stroke="#D81B27" strokeWidth="2" />
-    <circle cx="6" cy="22" r="3.5" fill="#D81B27" />
-    <circle cx="6" cy="6" r="3.5" fill="#D81B27" />
-    <circle cx="22" cy="22" r="3.5" fill="#D81B27" />
-    <circle cx="22" cy="6" r="3.5" fill="#D97706" />
-  </svg>
-);
+import Logo from "../shared/Logo";
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   `block shrink-0 truncate rounded-lg px-3 py-2.5 text-sm capitalize ${
@@ -35,7 +26,7 @@ const Sidebar = () => {
         Nusagraf
       </Link>
 
-      <NavLink to="/" end className={itemClass}>
+      <NavLink to="/workspaces" end className={itemClass}>
         Workspace baru
       </NavLink>
 
